@@ -27,37 +27,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createSeoMetadata(lng, "agencySeoTitle", "agencySeoDescription", "/agency");
 }
 
-type BrandProps = { academyRole: string; agencyRole: string; partnershipLabel: string };
+type BrandProps = { academyRole: string; agencyRole: string };
 
-function BrandPair({ academyRole, agencyRole, partnershipLabel }: BrandProps) {
+function BrandPair({ academyRole, agencyRole }: BrandProps) {
   return (
-    <div className={styles.brandPanel}>
-      <div className={styles.panelHeader}>
-        <ShieldCheck size={17} aria-hidden="true" />
-        <span>{partnershipLabel}</span>
+    <div className={styles.brandLockup}>
+      <div className={styles.brandIdentity}>
+        <Image src="/ungarov_logo.svg" alt="" width={100} height={100} className={styles.brandMark} />
+        <span className={styles.brandName}>Ungarov Academy</span>
+        <span className={styles.brandRole}>{academyRole}</span>
       </div>
-      <div className={styles.brandRow}>
-        <div className={styles.logoFrame}>
-          <Image src="/ungarov_logo.svg" alt="" width={64} height={64} className={styles.brandMark} />
-        </div>
-        <div className={styles.brandDetails}>
-          <span className={styles.brandName}>Ungarov Academy</span>
-          <span className={styles.brandRole}>{academyRole}</span>
-        </div>
-      </div>
-      <div className={styles.brandRow}>
-        <div className={styles.logoFrame + " " + styles.agencyLogoFrame}>
-          <Image src="/brand/bytwise-mark.svg" alt="" width={64} height={57} className={styles.brandMark} />
-        </div>
-        <div className={styles.brandDetails}>
-          <span className={styles.brandName}>Bytwise Agency</span>
-          <span className={styles.brandRole}>{agencyRole}</span>
-        </div>
-      </div>
-      <div className={styles.panelFooter}>
-        <span className={styles.domainLabel}>ungarovacademy.uz</span>
-        <span aria-hidden="true" className={styles.domainSeparator}>/</span>
-        <span className={styles.domainLabel}>bytwise.asia</span>
+      <span className={styles.brandJoin} aria-hidden="true">×</span>
+      <div className={styles.brandIdentity}>
+        <Image src="/brand/bytwise-mark.svg" alt="" width={100} height={89} className={styles.brandMark} />
+        <span className={styles.brandName}>Bytwise Agency</span>
+        <span className={styles.brandRole}>{agencyRole}</span>
       </div>
     </div>
   );
@@ -103,12 +87,12 @@ export default async function AgencyPage({ params }: Props) {
             </h1>
             <p className={styles.heroIntro}>{copy.intro}</p>
             <div className={styles.actions}>
-              <a href={home} className={styles.primaryLight}>{copy.visit}<ArrowUpRight size={17} aria-hidden="true" /></a>
-              <a href="#agency-services" className={styles.outlineLight}>{copy.explore}<ArrowRight size={16} aria-hidden="true" /></a>
+              <a href={home} className={styles.heroPrimary}>{copy.visit}<ArrowUpRight size={17} aria-hidden="true" /></a>
+              <a href="#agency-services" className={styles.heroSecondary}>{copy.explore}<ArrowRight size={16} aria-hidden="true" /></a>
             </div>
             {copy.fallback && <p className={styles.fallback}>{copy.fallback}</p>}
           </div>
-          <BrandPair academyRole={copy.academyRole} agencyRole={copy.agencyRole} partnershipLabel={copy.partnerLabel} />
+          <BrandPair academyRole={copy.academyRole} agencyRole={copy.agencyRole} />
         </div>
         <div className={styles.container}>
           <ul className={styles.trustBar}>
