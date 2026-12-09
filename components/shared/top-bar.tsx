@@ -3,6 +3,7 @@
 import useTranslate from '@/hooks/use-translate'
 import { Dot } from 'lucide-react'
 import Link from 'next/link'
+import { useParams } from 'next/navigation'
 
 interface Props {
 	label: string
@@ -12,6 +13,7 @@ interface Props {
 
 function TopBar({ label, extra, description }: Props) {
 	const t = useTranslate()
+	const { lng } = useParams<{ lng: string }>()
 
 	return (
 		<>
@@ -19,7 +21,7 @@ function TopBar({ label, extra, description }: Props) {
 				<div className='mx-auto flex w-full max-w-6xl items-center px-4'>
 					<div className='flex items-center'>
 						<Link
-							href={'/'}
+							href={`/${lng}`}
 							className='opacity-80 transition-opacity hover:opacity-95'
 						>
 							{t('home')}
@@ -29,7 +31,7 @@ function TopBar({ label, extra, description }: Props) {
 						{extra && (
 							<>
 								<Dot className='size-10 text-muted-foreground sm:size-12' />
-								<p>{t(extra)}</p>
+								<p>{extra}</p>
 							</>
 						)}
 					</div>

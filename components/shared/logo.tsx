@@ -10,12 +10,12 @@ function Logo() {
     <Link href={`/${lng || "en"}`} className="flex items-center gap-2">
       <Image
         src={"/ungarov_logo.svg"}
-        alt="logo"
+        alt="Ungarov Academy"
         width={40}
         height={40}
         className="mb-2"
       />
-      <h1 className="font-space-grotesk text-3xl font-bold">Ungarov</h1>
+      <span className="font-space-grotesk text-3xl font-bold">Ungarov</span>
     </Link>
   );
 }

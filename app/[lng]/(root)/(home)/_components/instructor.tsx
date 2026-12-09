@@ -17,9 +17,9 @@ function Instructor({ instructors }: Props) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="font-space-grotesk text-2xl font-bold sm:text-3xl">
+      <h2 className="font-space-grotesk text-2xl font-bold sm:text-3xl">
         {t("learnInstructors")}
-      </h1>
+      </h2>
 
       <div className="mt-2 flex items-center justify-between">
         <p className="min-w-0 flex-1 text-xs text-muted-foreground sm:text-sm">

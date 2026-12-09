@@ -1,6 +1,4 @@
-"use client";
-
-import useTranslate from "@/hooks/use-translate";
+import { translation } from "@/i18n/server";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { TbBrandTelegram } from "react-icons/tb";
 
@@ -53,12 +51,13 @@ function Item({ text }: { text: string }) {
   );
 }
 
-export default function Page() {
-  const t = useTranslate();
+export default async function Page({ params }: { params: Promise<{ lng: string }> }) {
+  const { lng } = await params;
+  const { t } = await translation(lng);
   const year = new Date().getFullYear();
 
   return (
-    <main className="mx-auto mt-16 w-full max-w-6xl px-4 py-10 sm:py-16 lg:px-8">
+    <article className="mx-auto mt-16 w-full max-w-6xl px-4 py-10 sm:py-16 lg:px-8">
       {/* Sarlavha */}
       <header className="mb-10 border-b border-emerald-700/40 pb-8">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -131,6 +130,6 @@ export default function Page() {
       <footer className="mt-14 border-t border-emerald-700/40 pt-6 text-xs text-muted-foreground sm:text-sm">
         {t("rightsUpdated")}: {LAST_UPDATED}
       </footer>
-    </main>
+    </article>
   );
 }

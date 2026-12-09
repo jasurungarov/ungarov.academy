@@ -39,14 +39,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       published: true,
       slug: { $type: "string", $ne: "" },
     })
-      .select("slug")
+      .select("slug updatedAt")
       .lean(),
 
     User.find({
       role: "instructor",
       clerkId: { $type: "string", $ne: "" },
     })
-      .select("clerkId")
+      .select("clerkId updatedAt")
       .lean(),
   ]);
 
@@ -60,12 +60,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogPages: MetadataRoute.Sitemap = blogs.map(
     (blog) => ({
       url: SITE_URL + blogPath(blog.slug),
+      lastModified: blog.updatedAt,
     })
   );
 
   const instructorPages: MetadataRoute.Sitemap = instructors.map(
     (instructor) => ({
       url: SITE_URL + instructorPath(instructor.clerkId),
+      lastModified: instructor.updatedAt,
     })
   );
 

@@ -2,7 +2,9 @@ import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { notFound } from "next/navigation";
 import { parsePage } from "@/lib/seo-paths";
 import { getCourses } from "@/actions/course.action";
-import { getUserById } from "@/actions/user.action";
+import User from "@/database/user.model";
+import { connectToDatabase } from "@/lib/mongoose";
+import { cache } from "react";
 import { SearchParamsProps } from "@/app.types";
 import CourseCard from "@/components/cards/course.card";
 import JsonLd from "@/components/shared/json-ld";
@@ -16,12 +18,18 @@ import { FaList } from "react-icons/fa";
 import { PiStudentBold } from "react-icons/pi";
 import SocialMedia from "./_components/social-media";
 
+const getPublicInstructor = cache(async (id: string) => {
+  await connectToDatabase();
+  return User.findOne({ clerkId: id, role: "instructor" })
+    .select("clerkId role fullName picture bio website github linkedin youtube");
+});
+
 async function generateMetadataResolved({
   params,
 }: {
   params: { lng: string; instructorId: string };
 }): Promise<Metadata> {
-  const user = await getUserById(params.instructorId);
+  const user = await getPublicInstructor(params.instructorId);
   const { t } = await translation(params.lng);
 
   if (!user || user.role !== "instructor") {
@@ -49,7 +57,7 @@ async function Page({ params, searchParams }: Props) {
   const page = parsePage(searchParams.page);
   if (page === null) notFound();
 
-  const user = await getUserById(params.instructorId);
+  const user = await getPublicInstructor(params.instructorId);
   if (!user || user.role !== "instructor") notFound();
   const result = await getCourses({
     clerkId: params.instructorId,
@@ -87,16 +95,16 @@ async function Page({ params, searchParams }: Props) {
       <div className="container mx-auto mt-12 max-w-6xl">
         <div className="mt-6 flex items-center gap-6 max-md:flex-col">
           <Image
-            src={user.picture}
-            alt={user.fullName}
+            src={user.picture || "/ungarov_logo.svg"}
+            alt={user.fullName || "Ungarov Academy"}
             width="155"
             height="155"
             className="rounded-md max-md:self-start"
           />
           <div className="flex flex-1 flex-col space-y-2">
-            <h2 className="font-space-grotesk text-3xl font-bold">
+            <h1 className="font-space-grotesk text-3xl font-bold">
               {user.fullName}
-            </h2>
+            </h1>
             <p className="line-clamp-2 text-muted-foreground">{user.bio}</p>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-1">
@@ -112,13 +120,13 @@ async function Page({ params, searchParams }: Props) {
                 </span>
               </div>
             </div>
-            <SocialMedia user={JSON.parse(JSON.stringify(user))} />
+            <SocialMedia user={{ github: user.github, linkedin: user.linkedin, youtube: user.youtube, website: user.website }} />
           </div>
         </div>
 
-        <h1 className="mt-4 text-center font-space-grotesk text-4xl font-bold">
+        <h2 className="mt-4 text-center font-space-grotesk text-4xl font-bold">
           {t("allCourses")}
-        </h1>
+        </h2>
 
         {result.courses.length === 0 && (
           <NoResult
