@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowUpRight, ArrowRight, CheckCircle2, ShieldCheck, Layers3, Code2, Monitor, ShoppingCart, Smartphone, Workflow, MessageSquare, CalendarDays, Flag, Handshake, FileText, Gift, Rocket } from "lucide-react";
+import { ArrowUpRight, ArrowRight, ShieldCheck, Layers3, Code2, Monitor, ShoppingCart, Smartphone, Workflow, MessageSquare, CalendarDays, Flag, Handshake, FileText, Gift, Rocket } from "lucide-react";
 import JsonLd from "@/components/shared/json-ld";
 import { createSeoMetadata, breadcrumbSchema, ORGANIZATION_ID, SITE_URL } from "@/lib/seo";
 import { translation } from "@/i18n/server";
@@ -33,13 +33,13 @@ function BrandPair({ academyRole, agencyRole }: { academyRole: string; agencyRol
     <div className={styles.brandVisual}>
       <div className={styles.brandStand} aria-hidden="true" />
       <div className={styles.brandTile + " " + styles.academyTile}>
-        <Image src="/ungarov_logo.svg" alt="" width={88} height={88} className="h-16 w-16 object-contain md:h-20 md:w-20" />
+        <Image src="/ungarov_logo.svg" alt="" width={88} height={88} className="size-16 object-contain md:size-20" />
         <span>Ungarov<br />Academy</span>
         <small>{academyRole}</small>
       </div>
       <div className={styles.brandJoin} aria-hidden="true">×</div>
       <div className={styles.brandTile + " " + styles.agencyTile}>
-        <Image src="/brand/bytwise-mark.svg" alt="" width={88} height={78} className="h-16 w-16 object-contain md:h-20 md:w-20" />
+        <Image src="/brand/bytwise-mark.svg" alt="" width={88} height={78} className="size-16 object-contain md:size-20" />
         <span>Bytwise<br />Agency</span>
         <small>{agencyRole}</small>
       </div>
@@ -91,9 +91,9 @@ export default async function AgencyPage({ params }: Props) {
           <div className={styles.agreementVisual}>
             <div className={styles.document}>
               <div className="flex items-center justify-center gap-4">
-                <Image src="/ungarov_logo.svg" alt="" width={54} height={54} className="h-12 w-12 object-contain" />
+                <Image src="/ungarov_logo.svg" alt="" width={54} height={54} className="size-12 object-contain" />
                 <span className="text-2xl text-[#d4af37]" aria-hidden="true">×</span>
-                <Image src="/brand/bytwise-mark.svg" alt="" width={54} height={48} className="h-12 w-12 object-contain" />
+                <Image src="/brand/bytwise-mark.svg" alt="" width={54} height={48} className="size-12 object-contain" />
               </div>
               <div className="mt-5 text-center font-space-grotesk text-xl font-bold text-[#f5d88a]">{copy.agreement}</div>
               <p className="mt-2 text-center text-sm text-emerald-50/80">{copy.agreementNote}</p>
@@ -166,9 +166,9 @@ export default async function AgencyPage({ params }: Props) {
             <div className="mt-5 flex flex-wrap gap-3"><a href={home} className={styles.primaryLight}>{copy.visit}<ArrowUpRight size={17} aria-hidden="true" /></a><a href={contact} className={styles.outlineLight}>{copy.discuss}<ArrowUpRight size={17} aria-hidden="true" /></a></div>
           </div>
           <div className="relative z-10 flex shrink-0 items-center justify-center gap-4 rounded-2xl border border-white/20 bg-white/5 p-6 lg:p-9">
-            <Image src="/ungarov_logo.svg" alt="Ungarov Academy" width={88} height={88} className="h-16 w-16 object-contain" />
+            <Image src="/ungarov_logo.svg" alt="Ungarov Academy" width={88} height={88} className="size-16 object-contain" />
             <span className="text-3xl text-[#f5d88a]" aria-hidden="true">×</span>
-            <Image src="/brand/bytwise-mark.svg" alt="Bytwise Agency" width={88} height={78} className="h-16 w-16 object-contain" />
+            <Image src="/brand/bytwise-mark.svg" alt="Bytwise Agency" width={88} height={78} className="size-16 object-contain" />
           </div>
         </section>
         <p className="flex items-center justify-center gap-3 text-center text-sm leading-relaxed text-muted-foreground"><Handshake size={26} className="shrink-0 text-[#b58c2d] dark:text-[#f3ce71]" aria-hidden="true" />{copy.closing}</p>
