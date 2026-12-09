@@ -1,3 +1,4 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { getLesson } from "@/actions/lesson.action";
 import { translation } from "@/i18n/server";
 import parse from "html-react-parser";
@@ -32,4 +33,6 @@ async function Page({ params: { courseId, lessonId, lng } }: Props) {
   );
 }
 
-export default Page;
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Page>[0]>) {
+  return Page(await resolveRouteProps<Parameters<typeof Page>[0]>(props));
+}

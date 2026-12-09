@@ -1,13 +1,14 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { getReviews } from "@/actions/review.action";
 import { SearchParamsProps } from "@/app.types";
 import InstructorReviewCard from "@/components/cards/instructor-review.card";
 import Pagination from "@/components/shared/pagination";
 import { Separator } from "@/components/ui/separator";
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import Header from "../../../../components/shared/header";
 
 async function Page({ searchParams }: SearchParamsProps) {
-  const { userId } = auth();
+  const { userId } = await auth();
 
   const page = searchParams.page ? +searchParams.page : 1;
 
@@ -41,4 +42,6 @@ async function Page({ searchParams }: SearchParamsProps) {
   );
 }
 
-export default Page;
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Page>[0]>) {
+  return Page(await resolveRouteProps<Parameters<typeof Page>[0]>(props));
+}

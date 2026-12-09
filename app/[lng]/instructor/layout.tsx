@@ -1,4 +1,5 @@
-import { auth } from "@clerk/nextjs";
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
+import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { getRole } from "@/actions/user.action";
 import type { Metadata } from "next";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 async function Layout({ children, params: { lng } }: ChildProps & { params: { lng: string } }) {
-  const { userId } = auth();
+  const { userId } = await auth();
   console.log("[auth:layout]", { route: "instructor", signedIn: Boolean(userId) });
   if (!userId) redirect(`/${lng}/sign-in`);
   const user = await getRole(userId);
@@ -31,4 +32,6 @@ async function Layout({ children, params: { lng } }: ChildProps & { params: { ln
   );
 }
 
-export default Layout;
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Layout>[0]>) {
+  return Layout(await resolveRouteProps<Parameters<typeof Layout>[0]>(props));
+}
