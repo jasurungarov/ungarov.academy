@@ -13,7 +13,7 @@ const commonTexts = {
 } as const
 
 export const uzUZ: LocalizationResource = {
-	locale: 'ru-RU',
+	locale: 'uz-UZ',
 	socialButtonsBlockButton: '{{provider|titleize}} orqali davom etish',
 	dividerText: 'yoki',
 	formFieldLabel__emailAddress: 'Pochta',
