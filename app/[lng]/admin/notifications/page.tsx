@@ -1,15 +1,16 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { getNotifications } from '@/actions/notification.action'
 import NotificationCard from '@/components/cards/notification.card'
 import Header from '@/components/shared/header'
 import NoResult from '@/components/shared/no-result'
 import { translation } from '@/i18n/server'
 import { LngParams } from '@/types'
-import { auth } from '@clerk/nextjs'
+import { auth } from '@clerk/nextjs/server'
 import ClearButton from './_components/clear-button'
 
 async function Page({ params }: LngParams) {
 	const { t } = await translation(params.lng)
-	const { userId } = auth()
+	const { userId } = await auth()
 	const notifications = await getNotifications(userId!)
 
 	return (
@@ -35,4 +36,6 @@ async function Page({ params }: LngParams) {
 	)
 }
 
-export default Page
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Page>[0]>) {
+  return Page(await resolveRouteProps<Parameters<typeof Page>[0]>(props));
+}

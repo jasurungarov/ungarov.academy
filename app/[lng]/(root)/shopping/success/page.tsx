@@ -1,3 +1,4 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { retrievePayment } from '@/actions/payment.action'
 import { SearchParamsProps } from '@/app.types'
 import TopBar from '@/components/shared/top-bar'
@@ -92,4 +93,6 @@ async function Page({ params, searchParams }: Props) {
 	)
 }
 
-export default Page
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Page>[0]>) {
+  return Page(await resolveRouteProps<Parameters<typeof Page>[0]>(props));
+}
