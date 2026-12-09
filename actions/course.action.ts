@@ -8,6 +8,7 @@ import Review from "@/database/review.model";
 import Section from "@/database/section.model";
 import UserProgress from "@/database/user-progress.model";
 import User from "@/database/user.model";
+import { escapeSearchRegex } from "@/lib/seo-paths";
 import { connectToDatabase } from "@/lib/mongoose";
 import { calculateTotalDuration } from "@/lib/utils";
 import { auth } from "@clerk/nextjs";
@@ -34,11 +35,13 @@ export const createCourse = async (data: ICreateCourse, clerkId: string) => {
 export const getCourses = async (params: GetCourseParams) => {
   try {
     await connectToDatabase();
-    const { clerkId, page = 1, pageSize = 3 } = params;
+    const { clerkId, page = 1, pageSize = 3, publishedOnly = false } = params;
     const skipAmout = (page - 1) * pageSize;
     const user = await User.findOne({ clerkId });
+    if (!user) return { courses: [], isNext: false, totalCourses: 0, totalEarnings: 0, totalStudents: 0 };
     const { _id } = user;
-    const courses = await Course.find({ instructor: _id })
+    const query = { instructor: _id, ...(publishedOnly ? { published: true } : {}) };
+    const courses = await Course.find(query)
       .skip(skipAmout)
       .limit(pageSize)
       .populate({
@@ -47,12 +50,10 @@ export const getCourses = async (params: GetCourseParams) => {
         model: User,
       });
 
-    const totalCourses = await Course.find({
-      instructor: _id,
-    }).countDocuments();
+    const totalCourses = await Course.countDocuments(query);
     const isNext = totalCourses > skipAmout + courses.length;
 
-    const allCourses = await Course.find({ instructor: _id })
+    const allCourses = await Course.find(query)
       .select("purchases currentPrice")
       .populate({
         path: "purchases",
@@ -72,7 +73,7 @@ export const getCourses = async (params: GetCourseParams) => {
     const totalEarnings = allCourses
       .map((c) => c.purchases)
       .flat()
-      .map((p) => p.course.currentPrice)
+      .map((p) => p?.course?.currentPrice || 0)
       .reduce((a, b) => a + b, 0);
 
     return { courses, isNext, totalCourses, totalEarnings, totalStudents };
@@ -121,7 +122,7 @@ export const getFeaturedCourses = cache(async () => {
     const courses = await Course.find({ published: true })
       .limit(6)
       .sort({ createdAt: -1 })
-      .select("previewImage title slug oldPrice currentPrice instructor")
+      .select("previewImage title slug oldPrice currentPrice instructor language")
       .populate({
         path: "instructor",
         select: "fullName picture clerkId",
@@ -197,7 +198,7 @@ export const getAllCourses = async (params: GetAllCoursesParams) => {
     };
 
     if (searchQuery) {
-      query.$or = [{ title: { $regex: new RegExp(searchQuery, "i") } }];
+      query.$or = [{ title: { $regex: new RegExp(escapeSearchRegex(searchQuery), "i") } }];
     }
 
     let sortOptions = {};

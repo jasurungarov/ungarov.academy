@@ -1,3 +1,5 @@
+import { parsePage } from "@/lib/seo-paths";
+import { notFound } from "next/navigation";
 import { getAdminInstructors } from "@/actions/user.action";
 import { SearchParamsProps } from "@/app.types";
 import InstructorCard from "@/components/cards/instructor.card";
@@ -13,6 +15,7 @@ export async function generateMetadata({
   params: { lng: string };
   searchParams: Record<string, string | undefined>;
 }): Promise<Metadata> {
+  if (parsePage(searchParams.page) === null) return { robots: { index: false, follow: false } };
   return createSeoMetadata(
     params.lng,
     "allInstructors",
@@ -22,8 +25,10 @@ export async function generateMetadata({
 }
 
 async function Page({ searchParams }: SearchParamsProps) {
-  const page = searchParams.page ? +searchParams.page : 1;
+  const page = parsePage(searchParams.page);
+  if (page === null) notFound();
   const instructorData = await getAdminInstructors({ page, pageSize: 8 });
+  if (page > 1 && instructorData.instructors.length === 0) notFound();
 
   return (
     <>

@@ -8,7 +8,7 @@ import User from "@/database/user.model";
 
 export const dynamic = "force-dynamic";
 
-const BASE_URL = "https://ungarovacademy.uz";
+import { SITE_URL, localizedUrl, coursePath, blogPath, instructorPath } from "@/lib/seo-paths";
 
 const STATIC_ROUTES = [
   "",
@@ -20,19 +20,11 @@ const STATIC_ROUTES = [
   "/privacy-policy",
 ];
 
-const COURSE_LOCALES: Record<string, string> = {
-  uzbek: "uz",
-  kyrgyz: "ky",
-  english: "en",
-  russian: "ru",
-  turkish: "tr",
-};
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = languages.flatMap(
     (lng) =>
       STATIC_ROUTES.map((route) => ({
-        url: `${BASE_URL}/${lng}${route}`,
+        url: localizedUrl(lng, route),
       }))
   );
 
@@ -60,24 +52,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const coursePages: MetadataRoute.Sitemap = courses.map(
     (course) => ({
-      url: `${BASE_URL}/${
-        COURSE_LOCALES[course.language] || "uz"
-      }/course/${course._id.toString()}`,
+      url: SITE_URL + coursePath(course._id.toString(), course.language),
       lastModified: course.updatedAt,
     })
   );
 
   const blogPages: MetadataRoute.Sitemap = blogs.map(
     (blog) => ({
-      url: `${BASE_URL}/uz/blogs/${encodeURIComponent(blog.slug)}`,
+      url: SITE_URL + blogPath(blog.slug),
     })
   );
 
   const instructorPages: MetadataRoute.Sitemap = instructors.map(
     (instructor) => ({
-      url: `${BASE_URL}/uz/instructors/${encodeURIComponent(
-        instructor.clerkId
-      )}`,
+      url: SITE_URL + instructorPath(instructor.clerkId),
     })
   );
 

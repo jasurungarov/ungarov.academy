@@ -2,7 +2,8 @@ import { translation } from "@/i18n/server";
 import { fallbackLng, languages } from "@/i18n/settings";
 import type { Metadata } from "next";
 
-export const SITE_URL = "https://ungarovacademy.uz";
+import { SITE_URL, localizedUrl, languageAlternates, parsePage, queryText } from "./seo-paths";
+export { SITE_URL, getCourseSeoLocale } from "./seo-paths";
 export const SITE_NAME = "Ungarov Academy";
 
 const OG_LOCALES: Record<string, string> = {
@@ -18,6 +19,7 @@ export async function createSeoMetadata(
   titleKey: string,
   descriptionKey: string,
   path?: string,
+  index = true,
 ): Promise<Metadata> {
   const lng = languages.includes(locale) ? locale : fallbackLng;
 
@@ -26,15 +28,17 @@ export async function createSeoMetadata(
   const title = `${SITE_NAME} | ${t(titleKey)}`;
   const description = t(descriptionKey);
 
-  const url = path !== undefined ? `${SITE_URL}/${lng}${path}` : undefined;
+  const url = path !== undefined ? localizedUrl(lng, path) : undefined;
 
   return {
     title,
     description,
+    ...(url && { robots: { index, follow: true } }),
 
     ...(url && {
       alternates: {
         canonical: url,
+        ...(index && path !== undefined && { languages: languageAlternates(path) }),
       },
     }),
 
@@ -78,7 +82,7 @@ export function getListingPath(
   const query = new URLSearchParams();
 
   for (const key of keys) {
-    const value = searchParams[key];
+    const value = key === "page" ? (parsePage(searchParams[key]) || 1).toString() : queryText(searchParams[key]);
 
     if (value && !(key === "page" && value === "1")) {
       query.set(key, value);
@@ -88,18 +92,6 @@ export function getListingPath(
   const search = query.toString();
 
   return search ? `${path}?${search}` : path;
-}
-
-const COURSE_LOCALES: Record<string, string> = {
-  uzbek: "uz",
-  kyrgyz: "ky",
-  english: "en",
-  russian: "ru",
-  turkish: "tr",
-};
-
-export function getCourseSeoLocale(language?: string): string {
-  return COURSE_LOCALES[language?.toLowerCase() || ""] || "uz";
 }
 
 interface DynamicSeoProps {
@@ -124,7 +116,7 @@ export function createDynamicSeoMetadata({
   const lng = languages.includes(locale) ? locale : fallbackLng;
 
   const fullTitle = `${title} | ${SITE_NAME}`;
-  const url = `${SITE_URL}/${lng}${path}`;
+  const url = localizedUrl(lng, path);
 
   const cleanDescription = description
     ?.replace(/<[^>]*>/g, " ")
