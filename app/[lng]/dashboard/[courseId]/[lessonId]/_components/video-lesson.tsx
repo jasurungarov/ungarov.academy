@@ -36,7 +36,7 @@ function VideoLesson({ lesson }: Props) {
   const [playbackRate, setPlaybackRate] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
-  const hideControlsTimer = useRef<ReturnType<typeof setTimeout>>();
+  const hideControlsTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const { courseId } = useParams();
   const router = useRouter();
