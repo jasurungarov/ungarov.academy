@@ -4,6 +4,7 @@ import { requireActor, requireAdmin } from "@/lib/authorization";
 
 import { connectToDatabase } from '@/lib/mongoose'
 import { GetPaginationParams, IUpdateUser } from './types'
+import type { PublicInstructor } from '@/app.types'
 import User from '@/database/user.model'
 import { revalidatePath } from 'next/cache'
 import Review from '@/database/review.model'
@@ -242,7 +243,7 @@ export const getUserReviews = async (clerkId: string) => {
 }
 
 // Public directory: expose only the fields required by instructor cards.
-export const getPublicInstructors = async (params: GetPaginationParams) => {
+export const getPublicInstructors = async (params: GetPaginationParams): Promise<{ instructors: PublicInstructor[]; totalInstructors: number; isNext: boolean }> => {
   try {
     await connectToDatabase()
     const { page = 1, pageSize = 8 } = params
@@ -262,8 +263,15 @@ export const getPublicInstructors = async (params: GetPaginationParams) => {
         .lean(),
       User.countDocuments(query),
     ])
+    const publicInstructors: PublicInstructor[] = instructors.map((row: { _id: unknown; clerkId: string; fullName?: string; picture?: string; job?: string }) => ({
+      _id: String(row._id),
+      clerkId: row.clerkId,
+      fullName: row.fullName ?? '',
+      picture: row.picture ?? '',
+      job: row.job ?? '',
+    }))
     return {
-      instructors: JSON.parse(JSON.stringify(instructors)),
+      instructors: publicInstructors,
       totalInstructors,
       isNext: totalInstructors > skip + instructors.length,
     }

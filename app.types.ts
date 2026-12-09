@@ -76,6 +76,8 @@ export interface IUser {
 	
 }
 
+export type PublicInstructor = Pick<IUser, '_id' | 'clerkId' | 'fullName' | 'picture' | 'job'>
+
 export interface SearchParamsProps {
   searchParams: {[key: string]: string | undefined}
 }

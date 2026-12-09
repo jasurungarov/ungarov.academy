@@ -42,7 +42,7 @@ async function Page() {
       <FeaturedCourses courses={JSON.parse(JSON.stringify(courses))} />
       <Categories />
       <Instructor
-        instructors={JSON.parse(JSON.stringify(instructorData.instructors))}
+        instructors={instructorData.instructors}
       />
       <LearningJourney />
     </>

@@ -40,7 +40,7 @@ async function Page({ searchParams }: SearchParamsProps) {
           {instructorData.instructors.map((instructor) => (
             <InstructorCard
               key={instructor._id}
-              instructor={JSON.parse(JSON.stringify(instructor))}
+              instructor={instructor}
             />
           ))}
         </div>
