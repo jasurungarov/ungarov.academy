@@ -117,7 +117,7 @@ export default async function AgencyPage({ params }: Props) {
               return (
                 <li key={label}>
                   {i === 2 ? (
-                    <a href="#agency-offer"><span className={styles.trustPercent}>15%</span><span>{label}</span><Icon size={15} aria-hidden="true" /></a>
+                    <a href="#agency-offer"><span>{label}</span><Icon size={17} aria-hidden="true" /></a>
                   ) : (
                     <><Icon size={19} aria-hidden="true" /><span>{label}</span></>
                   )}
