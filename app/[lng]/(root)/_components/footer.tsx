@@ -32,7 +32,7 @@ function Footer() {
               {navLinks.map((item) => (
                 <Link
                   key={item.route}
-                  href={`/${lng}/${item.route}`}
+                  href={`/${lng}${item.route ? "/" + item.route : ""}`}
                   className="text-xs font-medium transition-all hover:text-green-500 hover:underline sm:text-sm">
                   {t(item.name)}
                 </Link>

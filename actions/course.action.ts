@@ -139,7 +139,7 @@ export const getDetailedCourse = cache(async (id: string) => {
   try {
     await connectToDatabase();
 
-    const course = await Course.findById(id)
+    const course = await Course.findOne({ _id: id, published: true })
       .select(
         "title description instructor previewImage oldPrice currentPrice learning requirements tags updatedAt level category language",
       )
@@ -148,6 +148,8 @@ export const getDetailedCourse = cache(async (id: string) => {
         select: "fullName picture clerkId",
         model: User,
       });
+
+    if (!course) return null;
 
     const sections = await Section.find({ course: id }).populate({
       path: "lessons",
@@ -371,6 +373,7 @@ export const getIsPurchase = async (clerkId: string, courseId: string) => {
   try {
     await connectToDatabase();
     const user = await User.findOne({ clerkId });
+    if (!user) return false;
     const isPurchased = await Purchase.findOne({
       user: user._id,
       course: courseId,

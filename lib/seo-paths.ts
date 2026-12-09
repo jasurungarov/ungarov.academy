@@ -23,7 +23,7 @@ const COURSE_LOCALES: Record<string, string> = {
 };
 
 export function getCourseSeoLocale(language?: string): string {
-  const value = language?.trim().toLowerCase() || "";
+  const value = typeof language === "string" ? language.trim().toLowerCase() : "";
   return languages.includes(value) ? value : COURSE_LOCALES[value] || "uz";
 }
 

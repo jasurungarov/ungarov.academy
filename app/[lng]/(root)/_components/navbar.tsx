@@ -33,7 +33,7 @@ function Navbar() {
           <div className="hidden items-center gap-3 border-l pl-2 md:flex">
             {navLinks.map((nav) => (
               <Link
-                href={`/${lng}/${nav.route}`}
+                href={`/${lng}${nav.route ? "/" + nav.route : ""}`}
                 key={nav.route}
                 className={cn(
                   "font-medium transition-all hover:text-green-500 hover:underline",
