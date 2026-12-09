@@ -11,6 +11,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 async function Layout({ children, params: { lng } }: ChildProps & { params: { lng: string } }) {
   const { userId } = auth();
+  console.log("[auth:layout]", { route: "profile", signedIn: Boolean(userId) });
   if (!userId) redirect(`/${lng}/sign-in`);
 
   return (

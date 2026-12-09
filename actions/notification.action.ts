@@ -15,7 +15,12 @@ export const sendNotification = async (clerkId: string, message: string) => {
 }
 
 export const getCount = async (clerkId: string) => {
-    const userId = await requireOwner(clerkId)
+    const { userId } = await auth()
+    if (!userId) {
+        console.info('[auth:notification]', { operation: 'getCount', signedIn: false })
+        return 0
+    }
+    if (clerkId !== userId) throw new Error('Forbidden')
 
     await connectToDatabase()
 
@@ -82,10 +87,11 @@ export const deleteNotification = async (
     revalidatePath(path)
 }
 
-async function requireOwner(clerkId?: string) {
+async function requireOwner(clerkId?: string, operation = 'notification') {
     const { userId } = await auth()
 
     if (!userId) {
+        console.warn('[auth:notification]', { operation, signedIn: false })
         throw new Error('Unauthorized')
     }
 

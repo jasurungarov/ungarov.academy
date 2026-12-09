@@ -6,14 +6,14 @@ import { useRefresh } from './use-refresh'
 
 const useUser = () => {
   const [user, setUser] = useState<IUser | null>(null)
-  const { onOpen } = useRefresh()
-  const { userId, isLoaded } = useAuth()
+  const { onOpen, onClose } = useRefresh()
+  const { userId, isLoaded, isSignedIn } = useAuth()
 
   useEffect(() => {
     let active = true
     setUser(null)
 
-    if (isLoaded && userId) {
+    if (isLoaded && isSignedIn && userId) {
       getUser(userId)
         .then(data => {
           if (!active) return
@@ -21,6 +21,7 @@ const useUser = () => {
             onOpen()
             return
           }
+          onClose()
           setUser(data)
         })
         .catch(() => {
@@ -31,7 +32,7 @@ const useUser = () => {
     return () => {
       active = false
     }
-  }, [isLoaded, userId, onOpen])
+  }, [isLoaded, isSignedIn, userId, onOpen, onClose])
 
   return { user }
 }
