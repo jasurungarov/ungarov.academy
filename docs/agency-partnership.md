@@ -1,6 +1,6 @@
 # Agency partnership page
 
-Selected concept: A — Corporate Partnership. Academy navigation/footer and themes are retained. Actual logo SVGs are used. V2 replaces tilted tiles, decorative hero/CTA backgrounds and simulated contract artwork with a hero with no separate background (inherits the Academy theme), an open two-brand logo lockup and a textual partnership-agreement callout. No contract image or fabricated document is shown.
+Selected design: final approved emerald/purple 3D partnership mockup. Hero inherits the Academy's existing light/dark background (no separate backdrop). The 3D plaques and gold pedestal are CSS, using the Academy SVG and byte-identical original Bytwise full-logo PNG from its repository. All hero text, buttons, offer and translated trust descriptions are real HTML; the 15% offer links to the detailed section.
 
 - Five locale pages, canonical, hreflang, sitemap, WebPage and BreadcrumbList. Existing consulting placeholder remains noindex.
 - Current Bytwise service catalog is the authoritative source; Academy describes broad service areas and links to the catalog.

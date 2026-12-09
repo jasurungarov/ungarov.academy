@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowUpRight, ArrowRight, ShieldCheck, Layers3, Code2, Monitor, ShoppingCart, Smartphone, Workflow, FileText, Rocket } from "lucide-react";
+import { ArrowUpRight, ShieldCheck, Layers3, Code2, Monitor, ShoppingCart, Smartphone, Workflow, FileText, Rocket, Gift, Play } from "lucide-react";
 import JsonLd from "@/components/shared/json-ld";
 import { createSeoMetadata, breadcrumbSchema, ORGANIZATION_ID, SITE_URL } from "@/lib/seo";
 import { translation } from "@/i18n/server";
@@ -31,17 +31,23 @@ type BrandProps = { academyRole: string; agencyRole: string };
 
 function BrandPair({ academyRole, agencyRole }: BrandProps) {
   return (
-    <div className={styles.brandLockup}>
-      <div className={styles.brandIdentity}>
-        <Image src="/ungarov_logo.svg" alt="" width={100} height={100} className={styles.brandMark} />
-        <span className={styles.brandName}>Ungarov Academy</span>
-        <span className={styles.brandRole}>{academyRole}</span>
-      </div>
-      <span className={styles.brandJoin} aria-hidden="true">×</span>
-      <div className={styles.brandIdentity}>
-        <Image src="/brand/bytwise-mark.svg" alt="" width={100} height={89} className={styles.brandMark} />
-        <span className={styles.brandName}>Bytwise Agency</span>
-        <span className={styles.brandRole}>{agencyRole}</span>
+    <div className={styles.brandScene}>
+      <div className={styles.pedestal} aria-hidden="true" />
+      <div className={styles.brandTiles}>
+        <div className={styles.brandTile + " " + styles.academyTile}>
+          <div className={styles.tileContent}>
+            <Image src="/ungarov_logo.svg" alt="" width={104} height={104} className={styles.academyMark} />
+            <span className={styles.academyWordmark}>Ungarov<br />Academy</span>
+            <span className={styles.brandRole}>{academyRole}</span>
+          </div>
+        </div>
+        <div className={styles.brandTile + " " + styles.bytwiseTile}>
+          <div className={styles.tileContent}>
+            <Image src="/brand/bytwise-full.png" alt="Bytwise Agency" width={480} height={480} sizes="(max-width: 639px) 43vw, (max-width: 1023px) 240px, 260px" className={styles.bytwiseWordmark} priority />
+            <span className={styles.brandRole}>{agencyRole}</span>
+          </div>
+        </div>
+        <span className={styles.brandJoin} aria-hidden="true">×</span>
       </div>
     </div>
   );
@@ -88,27 +94,39 @@ export default async function AgencyPage({ params }: Props) {
             <p className={styles.heroIntro}>{copy.intro}</p>
             <div className={styles.actions}>
               <a href={home} className={styles.heroPrimary}>{copy.visit}<ArrowUpRight size={17} aria-hidden="true" /></a>
-              <a href="#agency-services" className={styles.heroSecondary}>{copy.explore}<ArrowRight size={16} aria-hidden="true" /></a>
+              <a href="#agency-services" className={styles.heroSecondary}><Play size={17} strokeWidth={2} aria-hidden="true" />{copy.explore}</a>
             </div>
             {copy.fallback && <p className={styles.fallback}>{copy.fallback}</p>}
           </div>
           <BrandPair academyRole={copy.academyRole} agencyRole={copy.agencyRole} />
         </div>
         <div className={styles.container}>
-          <ul className={styles.trustBar}>
-            {copy.trust.map((label, i) => {
-              const Icon = [ShieldCheck, Layers3, ArrowUpRight][i];
-              return (
-                <li key={label}>
-                  {i === 2 ? (
-                    <a href="#agency-offer"><span>{label}</span><Icon size={17} aria-hidden="true" /></a>
-                  ) : (
-                    <><Icon size={19} aria-hidden="true" /><span>{label}</span></>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <div className={styles.heroBenefits}>
+            <div className={styles.benefitsList}>
+              <div className={styles.benefit}>
+                <ShieldCheck size={34} strokeWidth={1.7} aria-hidden="true" />
+                <div>
+                  <p className={styles.benefitTitle}>{copy.trust[0]}</p>
+                  <p className={styles.benefitText}>{copy.heroTrustDescriptions[0]}</p>
+                </div>
+              </div>
+              <div className={styles.benefit}>
+                <Layers3 size={34} strokeWidth={1.7} aria-hidden="true" />
+                <div>
+                  <p className={styles.benefitTitle}>{copy.trust[1]}</p>
+                  <p className={styles.benefitText}>{copy.heroTrustDescriptions[1]}</p>
+                </div>
+              </div>
+            </div>
+            <a href="#agency-offer" className={styles.heroOffer}>
+              <Gift size={44} strokeWidth={1.7} aria-hidden="true" className={styles.heroGift} />
+              <div className={styles.heroOfferValue}>
+                <span className={styles.heroOfferNumber}>15%</span>
+                <span className={styles.heroOfferLabel}>{copy.discountLabel}</span>
+              </div>
+              <span className={styles.heroOfferText}>{copy.heroOfferText}</span>
+            </a>
+          </div>
         </div>
       </section>
 

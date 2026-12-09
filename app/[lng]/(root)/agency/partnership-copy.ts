@@ -5,7 +5,7 @@ const copy = {
     "description": "Ungarov Academy va Bytwise Agency hamkorligi: veb-saytlar, mobil ilovalar va biznes uchun raqamli yechimlar. Akademiya orqali buyurtma bering va 15% chegirmaga ega bo‘ling.",
     "hero": "Ta’lim va texnologiyalar yo‘lidagi strategik",
     "accent": "hamkorlik.",
-    "intro": "Ungarov Academy va Bytwise Agency hamkorligi orqali biznesingiz uchun zamonaviy raqamli mahsulotlar va professional IT yechimlaridan foydalaning.",
+    "intro": "Ungarov Academy va Bytwise Agency o‘rtasidagi rasmiy hamkorlik orqali biznesingiz uchun zamonaviy raqamli mahsulotlar va professional IT yechimlaridan foydalaning.",
     "visit": "Bytwise Agency saytiga o‘tish",
     "explore": "Xizmatlar bilan tanishish",
     "trust": [
@@ -96,7 +96,13 @@ const copy = {
     "ctaText": "G‘oyangizni Bytwise Agency bilan muhokama qiling va biznesingiz uchun mos raqamli yechimni tanlang.",
     "discuss": "Loyihani muhokama qilish",
     "closing": "Ungarov Academy × Bytwise Agency — ta’lim va texnologiyalar orqali yangi imkoniyatlar.",
-    "fallback": ""
+    "fallback": "",
+    "heroTrustDescriptions": [
+      "Shartnoma asosidagi strategik sheriklik.",
+      "Veb-sayt, platforma, mobil ilova va boshqa IT xizmatlari."
+    ],
+    "discountLabel": "CHEGIRMA",
+    "heroOfferText": "Akademiya orqali buyurtma bergan mijozlar uchun maxsus chegirma."
   },
   "en": {
     "title": "Bytwise Agency partnership — 15% discount",
@@ -194,7 +200,13 @@ const copy = {
     "ctaText": "Discuss your idea with Bytwise Agency and choose a digital solution for your business.",
     "discuss": "Discuss your project",
     "closing": "Ungarov Academy × Bytwise Agency — new opportunities through education and technology.",
-    "fallback": ""
+    "fallback": "",
+    "heroTrustDescriptions": [
+      "Strategic collaboration under a partnership agreement.",
+      "Websites, platforms, mobile apps and other IT services."
+    ],
+    "discountLabel": "DISCOUNT",
+    "heroOfferText": "A special discount for clients who order through the Academy."
   },
   "ru": {
     "title": "Партнёрство с Bytwise Agency — скидка 15%",
@@ -292,7 +304,13 @@ const copy = {
     "ctaText": "Обсудите идею с Bytwise Agency и выберите цифровое решение для бизнеса.",
     "discuss": "Обсудить проект",
     "closing": "Ungarov Academy × Bytwise Agency — новые возможности через образование и технологии.",
-    "fallback": ""
+    "fallback": "",
+    "heroTrustDescriptions": [
+      "Стратегическое сотрудничество на основании соглашения.",
+      "Сайты, платформы, мобильные приложения и другие IT-услуги."
+    ],
+    "discountLabel": "СКИДКА",
+    "heroOfferText": "Специальная скидка для клиентов, оформивших заказ через академию."
   },
   "ky": {
     "title": "Bytwise Agency менен өнөктөштүк — 15% арзандатуу",
@@ -390,7 +408,13 @@ const copy = {
     "ctaText": "Идеяңызды Bytwise Agency менен талкуулап, бизнесиңизге ылайыктуу санариптик чечимди тандаңыз.",
     "discuss": "Долбоорду талкуулоо",
     "closing": "Ungarov Academy × Bytwise Agency — билим жана технология аркылуу жаңы мүмкүнчүлүктөр.",
-    "fallback": ""
+    "fallback": "",
+    "heroTrustDescriptions": [
+      "Келишимдин негизиндеги стратегиялык өнөктөштүк.",
+      "Веб-сайттар, платформалар, мобилдик тиркемелер жана башка IT кызматтар."
+    ],
+    "discountLabel": "АРЗАНДАТУУ",
+    "heroOfferText": "Академия аркылуу буйрутма берген кардарларга атайын арзандатуу."
   },
   "tr": {
     "title": "Bytwise Agency iş birliği — %15 indirim",
@@ -488,7 +512,13 @@ const copy = {
     "ctaText": "Fikrinizi Bytwise Agency ile görüşün ve işletmenize uygun dijital çözümü seçin.",
     "discuss": "Projenizi görüşün",
     "closing": "Ungarov Academy × Bytwise Agency — eğitim ve teknolojiyle yeni fırsatlar.",
-    "fallback": "Bytwise Agency’nin Türkçe sürümü henüz yok; bağlantılar İngilizce sayfaları açar."
+    "fallback": "Bytwise Agency’nin Türkçe sürümü henüz yok; bağlantılar İngilizce sayfaları açar.",
+    "heroTrustDescriptions": [
+      "Sözleşmeye dayalı stratejik iş birliği.",
+      "Web siteleri, platformlar, mobil uygulamalar ve diğer BT hizmetleri."
+    ],
+    "discountLabel": "İNDİRİM",
+    "heroOfferText": "Akademi üzerinden sipariş veren müşterilere özel indirim."
   }
 };
 
