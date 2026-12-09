@@ -1,6 +1,6 @@
 # Agency partnership page
 
-Selected concept: A — Corporate Partnership. Academy navigation/footer and themes are retained. Actual logo SVGs are used; the contract visual is symbolic, not a scan or fabricated signed document.
+Selected concept: A — Corporate Partnership. Academy navigation/footer and themes are retained. Actual logo SVGs are used. V2 replaces tilted tiles, decorative hero/CTA backgrounds and simulated contract artwork with a solid corporate hero, a flat two-brand identity panel and a textual partnership-agreement callout. No contract image or fabricated document is shown.
 
 - Five locale pages, canonical, hreflang, sitemap, WebPage and BreadcrumbList. Existing consulting placeholder remains noindex.
 - Current Bytwise service catalog is the authoritative source; Academy describes broad service areas and links to the catalog.

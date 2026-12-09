@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowUpRight, ArrowRight, ShieldCheck, Layers3, Code2, Monitor, ShoppingCart, Smartphone, Workflow, MessageSquare, CalendarDays, Flag, Handshake, FileText, Gift, Rocket } from "lucide-react";
+import { ArrowUpRight, ArrowRight, ShieldCheck, Layers3, Code2, Monitor, ShoppingCart, Smartphone, Workflow, FileText, Rocket } from "lucide-react";
 import JsonLd from "@/components/shared/json-ld";
 import { createSeoMetadata, breadcrumbSchema, ORGANIZATION_ID, SITE_URL } from "@/lib/seo";
 import { translation } from "@/i18n/server";
@@ -10,7 +10,6 @@ import styles from "./partnership.module.css";
 type Props = { params: Promise<{ lng: string }> };
 const serviceIcons = [Monitor, ShoppingCart, Layers3, Smartphone, Workflow, Code2];
 const valueIcons = [Rocket, Code2, Layers3];
-const stepIcons = [MessageSquare, CalendarDays, Code2, Flag];
 const partnerOrigin = "https://bytwise.asia";
 
 function partnerHref(lng: string, path = "") {
@@ -28,20 +27,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createSeoMetadata(lng, "agencySeoTitle", "agencySeoDescription", "/agency");
 }
 
-function BrandPair({ academyRole, agencyRole }: { academyRole: string; agencyRole: string }) {
+type BrandProps = { academyRole: string; agencyRole: string; partnershipLabel: string };
+
+function BrandPair({ academyRole, agencyRole, partnershipLabel }: BrandProps) {
   return (
-    <div className={styles.brandVisual}>
-      <div className={styles.brandStand} aria-hidden="true" />
-      <div className={styles.brandTile + " " + styles.academyTile}>
-        <Image src="/ungarov_logo.svg" alt="" width={88} height={88} className="size-16 object-contain md:size-20" />
-        <span>Ungarov<br />Academy</span>
-        <small>{academyRole}</small>
+    <div className={styles.brandPanel}>
+      <div className={styles.panelHeader}>
+        <ShieldCheck size={17} aria-hidden="true" />
+        <span>{partnershipLabel}</span>
       </div>
-      <div className={styles.brandJoin} aria-hidden="true">×</div>
-      <div className={styles.brandTile + " " + styles.agencyTile}>
-        <Image src="/brand/bytwise-mark.svg" alt="" width={88} height={78} className="size-16 object-contain md:size-20" />
-        <span>Bytwise<br />Agency</span>
-        <small>{agencyRole}</small>
+      <div className={styles.brandRow}>
+        <div className={styles.logoFrame}>
+          <Image src="/ungarov_logo.svg" alt="" width={64} height={64} className={styles.brandMark} />
+        </div>
+        <div className={styles.brandDetails}>
+          <span className={styles.brandName}>Ungarov Academy</span>
+          <span className={styles.brandRole}>{academyRole}</span>
+        </div>
+      </div>
+      <div className={styles.brandRow}>
+        <div className={styles.logoFrame + " " + styles.agencyLogoFrame}>
+          <Image src="/brand/bytwise-mark.svg" alt="" width={64} height={57} className={styles.brandMark} />
+        </div>
+        <div className={styles.brandDetails}>
+          <span className={styles.brandName}>Bytwise Agency</span>
+          <span className={styles.brandRole}>{agencyRole}</span>
+        </div>
+      </div>
+      <div className={styles.panelFooter}>
+        <span className={styles.domainLabel}>ungarovacademy.uz</span>
+        <span aria-hidden="true" className={styles.domainSeparator}>/</span>
+        <span className={styles.domainLabel}>bytwise.asia</span>
       </div>
     </div>
   );
@@ -58,120 +74,166 @@ export default async function AgencyPage({ params }: Props) {
   const pageUrl = SITE_URL + "/" + lng + "/agency";
 
   return (
-    <div className={styles.page + " pt-24 sm:pt-[6.25rem]"}>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebPage", "@id": pageUrl + "#webpage", url: pageUrl, name: copy.title, description: copy.description, inLanguage: lng, publisher: { "@id": ORGANIZATION_ID }, about: [{ "@id": ORGANIZATION_ID }, { "@type": "Organization", name: "Bytwise Agency", url: partnerOrigin }] }} />
-      <JsonLd data={breadcrumbSchema([{ name: t("home"), url: SITE_URL + "/" + lng }, { name: t("navLink5"), url: pageUrl }])} />
+    <div className={styles.page}>
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": pageUrl + "#webpage",
+        url: pageUrl,
+        name: copy.title,
+        description: copy.description,
+        inLanguage: lng,
+        publisher: { "@id": ORGANIZATION_ID },
+        about: [
+          { "@id": ORGANIZATION_ID },
+          { "@type": "Organization", name: "Bytwise Agency", url: partnerOrigin },
+        ],
+      }} />
+      <JsonLd data={breadcrumbSchema([
+        { name: t("home"), url: SITE_URL + "/" + lng },
+        { name: t("navLink5"), url: pageUrl },
+      ])} />
 
       <section className={styles.hero} aria-labelledby="agency-heading">
-        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:py-20">
-          <div>
+        <div className={styles.container + " " + styles.heroInner}>
+          <div className={styles.heroCopy}>
             <p className={styles.heroEyebrow}>UNGAROV ACADEMY <span aria-hidden="true">×</span> BYTWISE AGENCY</p>
-            <h1 id="agency-heading" className="mt-5 max-w-2xl font-space-grotesk text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl xl:text-6xl">
-              {copy.hero} <span className={styles.gold}>{copy.accent}</span>
+            <h1 id="agency-heading" className={styles.heroTitle}>
+              {copy.hero} <span>{copy.accent}</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-emerald-50/90 sm:text-lg">{copy.intro}</p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <p className={styles.heroIntro}>{copy.intro}</p>
+            <div className={styles.actions}>
               <a href={home} className={styles.primaryLight}>{copy.visit}<ArrowUpRight size={17} aria-hidden="true" /></a>
               <a href="#agency-services" className={styles.outlineLight}>{copy.explore}<ArrowRight size={16} aria-hidden="true" /></a>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-emerald-50">
-              {copy.trust.map((label, i) => {
-                const Icon = [ShieldCheck, Layers3, Gift][i];
-                return <li key={label} className="flex items-center gap-2"><Icon size={18} className="shrink-0 text-[#f3ce71]" aria-hidden="true" />{label}</li>;
-              })}
-            </ul>
-            {copy.fallback && <p className="mt-3 text-sm text-emerald-50/80">{copy.fallback}</p>}
+            {copy.fallback && <p className={styles.fallback}>{copy.fallback}</p>}
           </div>
-          <BrandPair academyRole={copy.academyRole} agencyRole={copy.agencyRole} />
+          <BrandPair academyRole={copy.academyRole} agencyRole={copy.agencyRole} partnershipLabel={copy.partnerLabel} />
+        </div>
+        <div className={styles.container}>
+          <ul className={styles.trustBar}>
+            {copy.trust.map((label, i) => {
+              const Icon = [ShieldCheck, Layers3, ArrowUpRight][i];
+              return (
+                <li key={label}>
+                  {i === 2 ? (
+                    <a href="#agency-offer"><span className={styles.trustPercent}>15%</span><span>{label}</span><Icon size={15} aria-hidden="true" /></a>
+                  ) : (
+                    <><Icon size={19} aria-hidden="true" /><span>{label}</span></>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-9 sm:space-y-14 sm:px-8 sm:py-14">
-        <section className="grid items-center gap-7 md:grid-cols-[0.8fr_1.2fr] lg:gap-12" aria-labelledby="partnership-heading">
-          <div className={styles.agreementVisual}>
-            <div className={styles.document}>
-              <div className="flex items-center justify-center gap-4">
-                <Image src="/ungarov_logo.svg" alt="" width={54} height={54} className="size-12 object-contain" />
-                <span className="text-2xl text-[#d4af37]" aria-hidden="true">×</span>
-                <Image src="/brand/bytwise-mark.svg" alt="" width={54} height={48} className="size-12 object-contain" />
-              </div>
-              <div className="mt-5 text-center font-space-grotesk text-xl font-bold text-[#f5d88a]">{copy.agreement}</div>
-              <p className="mt-2 text-center text-sm text-emerald-50/80">{copy.agreementNote}</p>
-              <FileText className="mx-auto mt-4 text-[#e9c66d]" size={27} aria-hidden="true" />
-            </div>
-          </div>
-          <div>
+      <div className={styles.container}>
+        <section className={styles.editorialSection} aria-labelledby="partnership-heading">
+          <div className={styles.sectionIntro}>
             <p className={styles.eyebrow}>{copy.partnerLabel}</p>
             <h2 id="partnership-heading" className={styles.heading}>{copy.partnerTitle}</h2>
-            <p className="mt-4 leading-relaxed text-muted-foreground">{copy.partnerText}</p>
-            <p className="mt-3 leading-relaxed text-muted-foreground">{copy.partnerMore}</p>
+          </div>
+          <div className={styles.editorialBody}>
+            <p className={styles.lead}>{copy.partnerText}</p>
+            <p className={styles.bodyText}>{copy.partnerMore}</p>
+            <div className={styles.agreement}>
+              <FileText size={25} aria-hidden="true" />
+              <div>
+                <p className={styles.agreementTitle}>{copy.agreement}</p>
+                <p className={styles.agreementNote}>{copy.agreementNote}</p>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="grid items-center gap-6 border-t pt-9 lg:grid-cols-[0.85fr_1.15fr] lg:gap-8" aria-labelledby="about-agency-heading">
-          <div>
+        <section className={styles.editorialSection} aria-labelledby="about-agency-heading">
+          <div className={styles.sectionIntro}>
             <p className={styles.eyebrow + " " + styles.purpleText}>BYTWISE AGENCY</p>
             <h2 id="about-agency-heading" className={styles.heading}>{copy.aboutTitle}</h2>
-            <p className="mt-3 leading-relaxed text-muted-foreground">{copy.aboutText}</p>
-            <a href={about} className={styles.agencyLink + " mt-5"}>{copy.aboutLink}<ArrowUpRight size={17} aria-hidden="true" /></a>
+            <p className={styles.bodyText}>{copy.aboutText}</p>
+            <a href={about} className={styles.textLink}>{copy.aboutLink}<ArrowUpRight size={17} aria-hidden="true" /></a>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className={styles.values}>
             {copy.values.map(([title, description], i) => {
               const Icon = valueIcons[i];
-              return <div key={title} className={styles.valueCard}><div className={styles.iconCircle}><Icon size={25} aria-hidden="true" /></div><h3 className="mt-3 font-space-grotesk font-bold">{title}</h3><p className="mt-1 text-sm text-muted-foreground">{description}</p></div>;
+              return (
+                <div key={title} className={styles.valueRow}>
+                  <div className={styles.lineIcon}><Icon size={23} aria-hidden="true" /></div>
+                  <div>
+                    <h3 className={styles.itemTitle}>{title}</h3>
+                    <p className={styles.itemText}>{description}</p>
+                  </div>
+                </div>
+              );
             })}
           </div>
         </section>
 
-        <section id="agency-services" className="scroll-mt-28" aria-labelledby="services-heading">
-          <div className="text-center">
-            <p className={styles.eyebrow}>{copy.servicesLabel}</p>
-            <h2 id="services-heading" className={styles.heading}>{copy.servicesTitle}</h2>
-            <p className="mx-auto mt-2 max-w-2xl text-muted-foreground">{copy.servicesIntro}</p>
+        <section id="agency-services" className={styles.section} aria-labelledby="services-heading">
+          <div className={styles.sectionHeadingRow}>
+            <div>
+              <p className={styles.eyebrow}>{copy.servicesLabel}</p>
+              <h2 id="services-heading" className={styles.heading}>{copy.servicesTitle}</h2>
+              <p className={styles.bodyText}>{copy.servicesIntro}</p>
+            </div>
+            <a href={services} className={styles.secondaryButton}>{copy.explore}<ArrowUpRight size={17} aria-hidden="true" /></a>
           </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={styles.serviceGrid}>
             {copy.services.map(([title, description], i) => {
               const Icon = serviceIcons[i];
-              return <div key={title} className={styles.serviceCard}><div className={styles.iconCircle + (i % 3 === 2 ? " " + styles.purpleIcon : "")}><Icon size={24} aria-hidden="true" /></div><div className="min-w-0"><h3 className="font-space-grotesk font-bold leading-tight">{title}</h3><p className="mt-1 text-sm leading-snug text-muted-foreground">{description}</p></div></div>;
+              return (
+                <div key={title} className={styles.serviceCard}>
+                  <div className={styles.serviceTop}>
+                    <Icon size={27} strokeWidth={1.65} aria-hidden="true" />
+                    <span aria-hidden="true" className={styles.index}>0{i + 1}</span>
+                  </div>
+                  <h3 className={styles.itemTitle}>{title}</h3>
+                  <p className={styles.itemText}>{description}</p>
+                </div>
+              );
             })}
           </div>
-          <div className="mt-5 flex justify-center"><a href={services} className={styles.agencyLink}>{copy.explore}<ArrowUpRight size={17} aria-hidden="true" /></a></div>
         </section>
 
-        <section className={styles.offer} aria-labelledby="offer-heading">
-          <div className={styles.discountVisual} aria-hidden="true"><Gift size={42} /><span className="font-space-grotesk text-5xl font-bold tracking-tight">15%</span></div>
-          <div className="min-w-0">
+        <section id="agency-offer" className={styles.offer} aria-labelledby="offer-heading">
+          <div className={styles.offerNumber} aria-hidden="true">15<span>%</span></div>
+          <div className={styles.offerBody}>
             <p className={styles.offerLabel}>{copy.offerLabel}</p>
-            <h2 id="offer-heading" className="mt-1 font-space-grotesk text-2xl font-bold leading-tight sm:text-3xl">{copy.offerTitle}<br /><span className={styles.offerAccent}>{copy.offerAccent}</span></h2>
-            <p className="mt-3 text-sm leading-relaxed">{copy.offerText}</p>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy.offerNote}</p>
+            <h2 id="offer-heading" className={styles.offerTitle}>{copy.offerTitle}<span>{copy.offerAccent}</span></h2>
+            <p className={styles.offerText}>{copy.offerText}</p>
+            <p className={styles.offerNote}>{copy.offerNote}</p>
+            <div className={styles.actions}>
+              <a href={contact} className={styles.primaryGreen}>{copy.order}<ArrowUpRight size={17} aria-hidden="true" /></a>
+            </div>
           </div>
-          <a href={contact} className={styles.primaryGreen}>{copy.order}<ArrowUpRight size={17} aria-hidden="true" /></a>
         </section>
 
-        <section aria-labelledby="process-heading">
-          <h2 id="process-heading" className={styles.heading + " text-center"}>{copy.processTitle}</h2>
-          <ol className={styles.processGrid + " mt-6"}>
-            {copy.steps.map(([title, description], i) => {
-              const Icon = stepIcons[i];
-              return <li key={title} className="relative flex flex-col items-center px-3 text-center"><div className={styles.iconCircle}><Icon size={26} aria-hidden="true" /></div><h3 className="mt-3 font-space-grotesk text-base font-bold">{title}</h3><p className="mt-2 text-sm text-muted-foreground">{description}</p>{i < copy.steps.length - 1 && <ArrowRight size={18} className="absolute -right-3 top-6 hidden text-muted-foreground lg:block" aria-hidden="true" />}</li>;
-            })}
+        <section className={styles.section + " " + styles.processSection} aria-labelledby="process-heading">
+          <h2 id="process-heading" className={styles.heading}>{copy.processTitle}</h2>
+          <ol className={styles.processGrid}>
+            {copy.steps.map(([title, description], i) => (
+              <li key={title} className={styles.step}>
+                <div className={styles.stepNumber} aria-hidden="true">0{i + 1}<span /></div>
+                <h3 className={styles.itemTitle}>{title}</h3>
+                <p className={styles.itemText}>{description}</p>
+              </li>
+            ))}
           </ol>
         </section>
 
         <section className={styles.finalCta} aria-labelledby="final-agency-heading">
-          <div className="relative z-10 max-w-2xl">
-            <h2 id="final-agency-heading" className="font-space-grotesk text-3xl font-bold leading-tight sm:text-4xl">{copy.ctaTitle}</h2>
-            <p className="mt-3 text-emerald-50/90">{copy.ctaText}</p>
-            <div className="mt-5 flex flex-wrap gap-3"><a href={home} className={styles.primaryLight}>{copy.visit}<ArrowUpRight size={17} aria-hidden="true" /></a><a href={contact} className={styles.outlineLight}>{copy.discuss}<ArrowUpRight size={17} aria-hidden="true" /></a></div>
+          <div className={styles.finalCopy}>
+            <p className={styles.finalEyebrow}>UNGAROV ACADEMY × BYTWISE AGENCY</p>
+            <h2 id="final-agency-heading">{copy.ctaTitle}</h2>
+            <p>{copy.ctaText}</p>
           </div>
-          <div className="relative z-10 flex shrink-0 items-center justify-center gap-4 rounded-2xl border border-white/20 bg-white/5 p-6 lg:p-9">
-            <Image src="/ungarov_logo.svg" alt="Ungarov Academy" width={88} height={88} className="size-16 object-contain" />
-            <span className="text-3xl text-[#f5d88a]" aria-hidden="true">×</span>
-            <Image src="/brand/bytwise-mark.svg" alt="Bytwise Agency" width={88} height={78} className="size-16 object-contain" />
+          <div className={styles.finalActions}>
+            <a href={home} className={styles.outlineLight}>{copy.visit}<ArrowUpRight size={17} aria-hidden="true" /></a>
+            <a href={contact} className={styles.primaryLight}>{copy.discuss}<ArrowUpRight size={17} aria-hidden="true" /></a>
           </div>
         </section>
-        <p className="flex items-center justify-center gap-3 text-center text-sm leading-relaxed text-muted-foreground"><Handshake size={26} className="shrink-0 text-[#b58c2d] dark:text-[#f3ce71]" aria-hidden="true" />{copy.closing}</p>
+        <p className={styles.closing}>{copy.closing}</p>
       </div>
     </div>
   );
