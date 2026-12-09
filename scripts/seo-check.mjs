@@ -2,6 +2,8 @@
 // Usage: node scripts/seo-check.mjs http://localhost:3000
 const base = new URL(process.argv[2] || "http://localhost:3000");
 const site = "https://ungarovacademy.uz";
+const ogPath = "/og-image-v2.png";
+const ogUrl = site + ogPath;
 const langs = ["en", "uz", "ru", "tr", "ky"];
 const routes = ["", "/courses", "/blogs", "/contacts", "/instructors", "/agency", "/reserved", "/privacy-policy"];
 const staticPaths = new Set(langs.flatMap(l => routes.map(r => "/" + l + r)));
@@ -23,6 +25,17 @@ async function request(path) {
   return { status: res.status, location: res.headers.get("location"), robots: res.headers.get("x-robots-tag") || "", body: await res.text() };
 }
 async function run() {
+  const image = await fetch(new URL(ogPath, base), { signal: AbortSignal.timeout(60000) });
+  assert(image.status === 200, "Default OG image HTTP " + image.status);
+  assert((image.headers.get("content-type") || "").startsWith("image/png"), "Default OG image must be PNG");
+  const bytes = Buffer.from(await image.arrayBuffer());
+  const png = bytes.length >= 24 && bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+  assert(png && bytes.readUInt32BE(16) === 1200 && bytes.readUInt32BE(20) === 630, "Default OG image must be 1200 × 630");
+  for (const path of ["/og-image.png", "/readme-banner.png"]) {
+    const old = await request(path);
+    assert([301,308].includes(old.status) && !!old.location && new URL(old.location, base).pathname === ogPath, path + " must redirect to the new image");
+  }
+
   const sitemap = await request("/sitemap.xml");
   assert(sitemap.status === 200, "sitemap status " + sitemap.status);
   const urls = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => decode(m[1]));
@@ -57,6 +70,8 @@ async function run() {
         const locale = path.split("/")[1];
         assert(attr(body.match(/<html\b[^>]*>/i)?.[0] || "", "lang") === locale, path + " HTML lang mismatch");
         if (staticPaths.has(path)) {
+          assert(meta.some(t => attr(t, "property") === "og:image" && attr(t, "content") === ogUrl), path + " incorrect default OG image");
+          assert(meta.some(t => attr(t, "name") === "twitter:image" && attr(t, "content") === ogUrl), path + " incorrect Twitter image");
           const alternates = links.filter(t => attr(t, "rel") === "alternate" && attr(t, "hreflang"));
           const suffix = path.slice(3);
           const expected = new Map([...langs.map(l => [l, site + "/" + l + suffix]), ["x-default", site + "/en" + suffix]]);
