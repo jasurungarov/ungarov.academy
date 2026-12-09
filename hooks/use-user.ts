@@ -17,6 +17,7 @@ const useUser = () => {
       getUser(userId)
         .then(data => {
           if (!active) return
+          if (!data) return
           if (data === 'notFound') {
             onOpen()
             return

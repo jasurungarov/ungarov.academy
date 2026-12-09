@@ -11,7 +11,7 @@ import User from "@/database/user.model";
 import { escapeSearchRegex } from "@/lib/seo-paths";
 import { connectToDatabase } from "@/lib/mongoose";
 import { calculateTotalDuration } from "@/lib/utils";
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { cache } from "react";
 import {
@@ -514,7 +514,7 @@ export const getAdminCourses = async (params: GetPaginationParams) => {
 
 // Bu ham vaqtinchalik telegramga yonaltrib turishlik uchungina #telegram
 export const joinFreeCourse = async (courseId: string) => {
-  const { userId } = auth();
+  const { userId } = await auth();
 
   await connectToDatabase();
 

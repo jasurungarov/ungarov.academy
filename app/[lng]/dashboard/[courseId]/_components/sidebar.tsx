@@ -1,7 +1,7 @@
 import { getDashboardCourse } from "@/actions/course.action";
 import { Progress } from "@/components/ui/progress";
 import { translation } from "@/i18n/server";
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import Sections from "./sections";
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 }
 async function Sidebar({ courseId, lng }: Props) {
   const { t } = await translation(lng);
-  const { userId } = auth();
+  const { userId } = await auth();
   const { course, progressPercentage, sections } = await getDashboardCourse(
     userId!,
     courseId,

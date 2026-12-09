@@ -84,8 +84,11 @@ export async function POST(req: Request) {
           clerkId: id,
         }).session(session);
 
-        if (event.type === "user.created") {
-          if (existingUser) return;
+        if (!existingUser) {
+          // Never reassign an existing account or its privileges by email alone.
+          const conflict = await User.exists({ email, clerkId: { $ne: id } })
+            .collation({ locale: "en", strength: 2 }).session(session);
+          if (conflict) throw new Error("Existing account mapping requires review");
 
           await User.create(
             [
@@ -110,10 +113,6 @@ export async function POST(req: Request) {
           );
 
           return;
-        }
-
-        if (!existingUser) {
-          throw new Error("User profile not found");
         }
 
         const updatedData = {

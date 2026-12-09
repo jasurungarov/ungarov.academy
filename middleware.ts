@@ -41,9 +41,13 @@ export default clerkMiddleware(async (auth, request) => {
 
   // Localized paths already map to the App Router. Preserve Clerk's
   // authentication headers and never rewrite localized Server Action POSTs.
-  return NextResponse.next();
+  const response = NextResponse.next();
+  if (request.method === "GET" && request.cookies.get("NEXT_LOCALE")?.value !== lng) {
+    response.cookies.set("NEXT_LOCALE", lng, { path: "/", sameSite: "lax" });
+  }
+  return response;
 });
 
 export const config = {
-  matcher: ["/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|xml|txt)).*)", "/(api|trpc)(.*)"],
+  matcher: ["/:lng(en|ru|uz|tr|ky)/:path*", "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|xml|txt)).*)", "/(api|trpc)(.*)"],
 };

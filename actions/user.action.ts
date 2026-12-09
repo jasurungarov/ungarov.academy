@@ -202,7 +202,7 @@ export const getUser = async (clerkId: string) => {
     const { userId } = await auth()
     if (!userId || userId !== clerkId) {
       console.warn('[auth:profile]', { signedIn: Boolean(userId), sessionMatches: false })
-      throw new Error('Unauthorized')
+      return null
     }
 
     await connectToDatabase()

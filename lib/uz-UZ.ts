@@ -12,7 +12,7 @@ const commonTexts = {
 	},
 } as const
 
-export const uzUZ: LocalizationResource = {
+const legacyUzUZ = {
 	locale: 'uz-UZ',
 	socialButtonsBlockButton: '{{provider|titleize}} orqali davom etish',
 	dividerText: 'yoki',
@@ -646,3 +646,6 @@ export const uzUZ: LocalizationResource = {
 		numeric: "{{ date | numeric('ru-RU') }}",
 	},
 } as const
+
+// Keep legacy Uzbek translations; Clerk fills new missing strings from its defaults.
+export const uzUZ: LocalizationResource = legacyUzUZ;
