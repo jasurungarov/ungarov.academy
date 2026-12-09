@@ -340,12 +340,14 @@ const legacyUzUZ = {
 			},
 		},
 		passwordPage: {
-			title: 'Parolni sozlash',
-			changePasswordTitle: "Parolni o'zgartirish",
-			successMessage: "Sizning parolingiz qo'shildi.",
-			changePasswordSuccessMessage: 'Sizning parolingiz yangilandi.',
-			sessionsSignedOutSuccessMessage:
+			title__set: 'Parolni sozlash',
+			title__update: "Parolni o'zgartirish",
+			successMessage__set: "Parolingiz muvaffaqiyatli sozlandi.",
+			successMessage__update: 'Parolingiz muvaffaqiyatli yangilandi.',
+			successMessage__signOutOfOtherSessions:
 				'Barcha boshqa qurilmalar tizimdan chiqarildi.',
+			checkboxInfoText__signOutOfOtherSessions: 'Boshqa qurilmalardagi seanslarni yakunlash',
+			readonly: "Parolingizni hozircha o'zgartirib bo'lmaydi.",
 		},
 		mfaPage: {
 			title: "Ikki bosqichli autentifikatsiyani qo'shish",
