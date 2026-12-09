@@ -15,6 +15,7 @@ const STATIC_ROUTES = [
   "/courses",
   "/blogs",
   "/contacts",
+  "/agency",
   "/instructors",
   "/reserved",
   "/privacy-policy",

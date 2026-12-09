@@ -3,7 +3,7 @@
 const base = new URL(process.argv[2] || "http://localhost:3000");
 const site = "https://ungarovacademy.uz";
 const langs = ["en", "uz", "ru", "tr", "ky"];
-const routes = ["", "/courses", "/blogs", "/contacts", "/instructors", "/reserved", "/privacy-policy"];
+const routes = ["", "/courses", "/blogs", "/contacts", "/instructors", "/agency", "/reserved", "/privacy-policy"];
 const staticPaths = new Set(langs.flatMap(l => routes.map(r => "/" + l + r)));
 const errors = [];
 const warnings = [];
@@ -86,12 +86,19 @@ async function run() {
         if (/^\/(?:en|uz|ru|tr|ky)$/.test(path)) {
           assert(types.includes("WebSite") && types.includes("EducationalOrganization"), path + " missing brand schema");
         }
+        if (/^\/(?:en|uz|ru|tr|ky)\/agency$/.test(path)) {
+          assert(types.includes("WebPage") && types.includes("BreadcrumbList"), path + " missing partnership schema");
+          const anchors = [...body.matchAll(/<a\b[^>]*>/gi)].map(m => attr(m[0], "href"));
+          const target = locale === "tr" ? "en" : locale;
+          assert(anchors.some(href => href.startsWith("https://bytwise.asia/" + target + "/contact?") && new URL(href).searchParams.get("ref") === "ungarovacademy"), path + " missing partner contact referral");
+          assert(/15%|%15/.test(body), path + " missing discount");
+        }
         console.log(status + " " + path + " | checked");
       } catch (e) { errors.push(path + " request failed: " + e.message); }
     }));
   }
   for (const lang of langs) assert(titles.get("/" + lang) !== titles.get("/" + lang + "/courses"), lang + " home and catalog titles identical");
-  for (const path of ["/uz/sign-in", "/uz/agency", "/uz/consulting", "/uz/courses?q=seo-test"]) {
+  for (const path of ["/uz/sign-in", "/uz/consulting", "/uz/courses?q=seo-test"]) {
     const res = await request(path);
     assert(res.status === 200, path + " HTTP " + res.status);
     const tags = [...res.body.matchAll(/<meta\b[^>]*>/gi)].map(m => m[0]);
