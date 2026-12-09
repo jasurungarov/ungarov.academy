@@ -6,7 +6,7 @@ import Course from "@/database/course.model";
 import Blog from "@/database/blog.model";
 import User from "@/database/user.model";
 
-import { SITE_URL, localizedUrl, coursePath, blogPath, instructorPath } from "@/lib/seo-paths";
+import { SITE_URL, localizedUrl, languageAlternates, coursePath, blogPath, instructorPath } from "@/lib/seo-paths";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     (lng) =>
       STATIC_ROUTES.map((route) => ({
         url: localizedUrl(lng, route),
+        alternates: { languages: languageAlternates(route) },
       }))
   );
 

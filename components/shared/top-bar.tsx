@@ -9,9 +9,10 @@ interface Props {
 	label: string
 	description?: string
 	extra?: string
+	parentHref?: string
 }
 
-function TopBar({ label, extra, description }: Props) {
+function TopBar({ label, extra, description, parentHref }: Props) {
 	const t = useTranslate()
 	const { lng } = useParams<{ lng: string }>()
 
@@ -27,7 +28,7 @@ function TopBar({ label, extra, description }: Props) {
 							{t('home')}
 						</Link>
 						<Dot className='size-10 text-muted-foreground sm:size-12' />
-						<p>{t(label)}</p>
+						{parentHref ? <Link href={parentHref} className="hover:underline">{t(label)}</Link> : <p>{t(label)}</p>}
 						{extra && (
 							<>
 								<Dot className='size-10 text-muted-foreground sm:size-12' />

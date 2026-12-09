@@ -24,7 +24,7 @@ async function generateMetadataResolved({
   if (parsePage(searchParams.page) === null) return { robots: { index: false, follow: false } };
   return createSeoMetadata(
     params.lng,
-    "allCourses",
+    "seoCoursesTitle",
     "allCourseDescription",
     getListingPath("/courses", searchParams, ["page", "filter", "q"]),
     !(queryText(searchParams.filter) || queryText(searchParams.q)),

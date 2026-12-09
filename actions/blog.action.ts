@@ -194,7 +194,7 @@ export const deleteBlog = async (id: string, path: string) => {
 export const incrementBlogViews = async (id: string) => {
   try {
     await connectToDatabase()
-    await Blog.findByIdAndUpdate(id, { $inc: { views: 1 } })
+    await Blog.findByIdAndUpdate(id, { $inc: { views: 1 } }, { timestamps: false })
   } catch (error) {
     console.error('Failed to increment blog views', error)
   }

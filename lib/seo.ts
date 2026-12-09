@@ -25,7 +25,9 @@ export async function createSeoMetadata(
 
   const { t } = await translation(lng);
 
-  const title = `${SITE_NAME} | ${t(titleKey)}`;
+  const page = path ? Number(new URL(path || "/", SITE_URL).searchParams.get("page") || 1) : 1;
+  const pageSuffix = page > 1 ? ` — ${t("seoPageLabel")} ${page}` : "";
+  const title = `${t(titleKey)}${pageSuffix} | ${SITE_NAME}`;
   const description = t(descriptionKey);
 
   const url = path !== undefined ? localizedUrl(lng, path) : undefined;
@@ -33,7 +35,7 @@ export async function createSeoMetadata(
   return {
     title,
     description,
-    ...(url && { robots: { index, follow: true } }),
+    ...(url && { robots: index ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } } : { index: false, follow: true } }),
 
     ...(url && {
       alternates: {
@@ -102,6 +104,8 @@ interface DynamicSeoProps {
   image?: string;
   type?: "website" | "article" | "profile";
   keywords?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
 }
 
 export function createDynamicSeoMetadata({
@@ -111,19 +115,16 @@ export function createDynamicSeoMetadata({
   path,
   image,
   type = "website",
-  keywords,
+  publishedTime,
+  modifiedTime,
 }: DynamicSeoProps): Metadata {
   const lng = languages.includes(locale) ? locale : fallbackLng;
 
   const fullTitle = `${title} | ${SITE_NAME}`;
   const url = localizedUrl(lng, path);
 
-  const cleanDescription = description
-    ?.replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  const imageUrl = image || `${SITE_URL}/og-image.png`;
+  const cleanDescription = cleanSeoText(description);
+  const imageUrl = seoImageUrl(image);
 
   return {
     title: fullTitle,
@@ -133,11 +134,10 @@ export function createDynamicSeoMetadata({
       canonical: url,
     },
 
-    keywords,
-
     robots: {
       index: true,
       follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large" },
     },
 
     openGraph: {
@@ -145,6 +145,7 @@ export function createDynamicSeoMetadata({
       description: cleanDescription || "",
       url,
       type,
+      ...(type === "article" && { publishedTime, modifiedTime }),
       siteName: SITE_NAME,
       locale: OG_LOCALES[lng],
       images: [
@@ -176,6 +177,7 @@ export const organizationSchema = {
   logo: `${SITE_URL}/ungarov_logo.svg`,
   image: `${SITE_URL}/og-image.png`,
   email: "ungarov.academy@gmail.com",
+  sameAs: ["https://t.me/ungarovacademy", "https://instagram.com/ungarov.academy"],
 };
 
 export const websiteSchema = {
@@ -195,4 +197,28 @@ export function cleanSeoText(value?: string): string {
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+// Keep metadata and JSON-LD image URLs absolute and valid.
+export function seoImageUrl(image?: string): string {
+  if (image) {
+    try {
+      const url = new URL(image, SITE_URL);
+      if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+    } catch { /* use the site cover */ }
+  }
+  return SITE_URL + "/og-image.png";
+}
+
+export function breadcrumbSchema(items: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
 }

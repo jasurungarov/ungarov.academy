@@ -19,7 +19,7 @@ async function generateMetadataResolved({
   if (parsePage(searchParams.page) === null) return { robots: { index: false, follow: false } };
   return createSeoMetadata(
     params.lng,
-    "allInstructors",
+    "seoInstructorsTitle",
     "allInstructorsDescription",
     getListingPath("/instructors", searchParams, ["page"]),
   );
@@ -36,7 +36,7 @@ async function Page({ searchParams }: SearchParamsProps) {
       <TopBar label="allInstructors" description="allInstructorsDescription" />
 
       <div className="container mx-auto mt-12 max-w-6xl">
-        <div className="mt-4 grid grid-cols-4 gap-4">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {instructorData.instructors.map((instructor) => (
             <InstructorCard
               key={instructor._id}

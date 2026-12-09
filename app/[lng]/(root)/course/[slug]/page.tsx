@@ -21,6 +21,8 @@ import { translation } from "@/i18n/server";
 import { connectToDatabase } from "@/lib/mongoose";
 import {
   cleanSeoText,
+  breadcrumbSchema,
+  seoImageUrl,
   createDynamicSeoMetadata,
   getCourseSeoLocale,
   ORGANIZATION_ID,
@@ -97,8 +99,7 @@ async function Page({ params: { lng, slug } }: Props) {
     notFound();
   }
 
-  const { t } = await translation(lng);
-  const { userId } = await auth();
+  const [{ t }, { userId }] = await Promise.all([translation(lng), auth()]);
 
   const [courseJSON, coursesJSON, isPurchase] = await Promise.all([
     getDetailedCourse(courseId),
@@ -129,7 +130,7 @@ async function Page({ params: { lng, slug } }: Props) {
     inLanguage: courseLocale,
 
     ...(course.previewImage && {
-      image: course.previewImage,
+      image: seoImageUrl(course.previewImage),
     }),
 
     provider: {
@@ -146,9 +147,18 @@ async function Page({ params: { lng, slug } }: Props) {
 
   return (
     <>
-      {lng === courseLocale && <JsonLd data={courseSchema} />}
+      {lng === courseLocale && (
+        <>
+          <JsonLd data={courseSchema} />
+          <JsonLd data={breadcrumbSchema([
+            { name: t("home"), url: `${SITE_URL}/${lng}` },
+            { name: t("allCourses"), url: `${SITE_URL}/${lng}/courses` },
+            { name: course.title, url: courseUrl },
+          ])} />
+        </>
+      )}
 
-      <TopBar label="allCourses" extra={course.title} />
+      <TopBar label="allCourses" extra={course.title} parentHref={`/${lng}/courses`} />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-3 gap-4 pt-12">

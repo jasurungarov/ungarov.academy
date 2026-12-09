@@ -9,9 +9,9 @@ function LearningJourney() {
 
   return (
     <div className="mx-auto max-w-6xl p-4">
-      <h1 className="text-center font-space-grotesk text-xl font-bold sm:text-2xl">
+      <h2 className="text-center font-space-grotesk text-xl font-bold sm:text-2xl">
         {t("learnJourney")}
-      </h1>
+      </h2>
       <p className="mx-auto max-w-4xl text-center text-xs text-muted-foreground sm:text-sm">
         {t("learnJourneyDescription")}
       </p>
@@ -28,9 +28,9 @@ function LearningJourney() {
               height={70}
               className="size-12 shrink-0 sm:size-[70px]"
             />
-            <h2 className="mt-2 line-clamp-2 font-space-grotesk text-sm font-bold sm:line-clamp-1 sm:text-lg">
+            <h3 className="mt-2 line-clamp-2 font-space-grotesk text-sm font-bold sm:line-clamp-1 sm:text-lg">
               {t(item.title)}
-            </h2>
+            </h3>
             <p className="mt-1 line-clamp-3 text-xs text-muted-foreground sm:line-clamp-2 sm:text-sm">
               {t(item.excerpt)}
             </p>
