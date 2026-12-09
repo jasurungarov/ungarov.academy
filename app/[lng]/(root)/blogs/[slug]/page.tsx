@@ -1,3 +1,4 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import {
   getBlogBySlug,
   getRelatedBlogs,
@@ -27,7 +28,7 @@ interface Props {
   };
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+async function generateMetadataResolved({ params }: Props): Promise<Metadata> {
   const blog = await getBlogBySlug(params.slug);
   const { t } = await translation(params.lng);
 
@@ -106,3 +107,7 @@ async function Page({ params }: Props) {
 }
 
 export default Page;
+
+export async function generateMetadata(props: AsyncRouteProps<Parameters<typeof generateMetadataResolved>[0]>) {
+  return generateMetadataResolved(await resolveRouteProps<Parameters<typeof generateMetadataResolved>[0]>(props));
+}

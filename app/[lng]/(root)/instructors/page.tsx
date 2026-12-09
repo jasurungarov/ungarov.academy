@@ -1,3 +1,4 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { parsePage } from "@/lib/seo-paths";
 import { notFound } from "next/navigation";
 import { getAdminInstructors } from "@/actions/user.action";
@@ -8,7 +9,7 @@ import TopBar from "@/components/shared/top-bar";
 import { createSeoMetadata, getListingPath } from "@/lib/seo";
 import { Metadata } from "next";
 
-export async function generateMetadata({
+async function generateMetadataResolved({
   params,
   searchParams,
 }: {
@@ -51,4 +52,10 @@ async function Page({ searchParams }: SearchParamsProps) {
   );
 }
 
-export default Page;
+export async function generateMetadata(props: AsyncRouteProps<Parameters<typeof generateMetadataResolved>[0]>) {
+  return generateMetadataResolved(await resolveRouteProps<Parameters<typeof generateMetadataResolved>[0]>(props));
+}
+
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Page>[0]>) {
+  return Page(await resolveRouteProps<Parameters<typeof Page>[0]>(props));
+}

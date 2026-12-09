@@ -1,3 +1,4 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import {
   getDetailedCourse,
   getFeaturedCourses,
@@ -26,7 +27,7 @@ import {
   SITE_NAME,
   SITE_URL,
 } from "@/lib/seo";
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -62,7 +63,7 @@ const getPublishedCourse = cache(async (id: string) => {
 });
 
 // Dynamic SEO metadata
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+async function generateMetadataResolved({ params }: Props): Promise<Metadata> {
   const { t } = await translation(params.lng);
 
   const course = await getPublishedCourse(params.slug.toLowerCase());
@@ -97,7 +98,7 @@ async function Page({ params: { lng, slug } }: Props) {
   }
 
   const { t } = await translation(lng);
-  const { userId } = auth();
+  const { userId } = await auth();
 
   const [courseJSON, coursesJSON, isPurchase] = await Promise.all([
     getDetailedCourse(courseId),
@@ -189,3 +190,7 @@ async function Page({ params: { lng, slug } }: Props) {
 }
 
 export default Page;
+
+export async function generateMetadata(props: AsyncRouteProps<Parameters<typeof generateMetadataResolved>[0]>) {
+  return generateMetadataResolved(await resolveRouteProps<Parameters<typeof generateMetadataResolved>[0]>(props));
+}
