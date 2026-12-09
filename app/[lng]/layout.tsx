@@ -1,3 +1,4 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { ThemeProvider } from "@/components/providers/theme.provider";
 import CarouselMessage from "@/components/shared/carousel";
 import CookieConsent from "@/components/shared/cookie-consent";
@@ -29,7 +30,7 @@ const spaceGrotesk = SpaceGrotesk({
 // Render the locale layout per request while investigating session loss.
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({
+async function generateMetadataResolved({
   params,
 }: {
   params: { lng: string };
@@ -88,7 +89,7 @@ function RootLayout({ children, params: { lng } }: Props) {
   const local = localization(lng);
 
   return (
-    <ClerkProvider localization={local}>
+    <ClerkProvider dynamic localization={local} signInUrl={`/${lng}/sign-in`} signUpUrl={`/${lng}/sign-up`} signInFallbackRedirectUrl={`/${lng}/?auth_event=login`} signUpFallbackRedirectUrl={`/${lng}/?auth_event=sign_up`} afterSignOutUrl={`/${lng}`}>
       <html lang={lng} dir={dir(lng)} suppressHydrationWarning>
         <body
           className={`${roboto.variable} ${spaceGrotesk.variable} custom-scrollbar overflow-x-hidden`}
@@ -120,4 +121,10 @@ function RootLayout({ children, params: { lng } }: Props) {
   );
 }
 
-export default RootLayout;
+export async function generateMetadata(props: AsyncRouteProps<Parameters<typeof generateMetadataResolved>[0]>) {
+  return generateMetadataResolved(await resolveRouteProps<Parameters<typeof generateMetadataResolved>[0]>(props));
+}
+
+export default async function Route(props: AsyncRouteProps<Parameters<typeof RootLayout>[0]>) {
+  return RootLayout(await resolveRouteProps<Parameters<typeof RootLayout>[0]>(props));
+}

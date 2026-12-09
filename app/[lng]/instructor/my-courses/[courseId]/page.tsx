@@ -1,3 +1,4 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { getCourseById } from "@/actions/course.action";
 import { getSections } from "@/actions/section.action";
 import { Separator } from "@/components/ui/separator";
@@ -71,4 +72,6 @@ async function Page({ params }: { params: { courseId: string } }) {
   );
 }
 
-export default Page;
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Page>[0]>) {
+  return Page(await resolveRouteProps<Parameters<typeof Page>[0]>(props));
+}

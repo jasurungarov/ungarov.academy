@@ -1,13 +1,17 @@
 'use server'
 
+import { requireActor, requireAdmin } from "@/lib/authorization";
+
 import { connectToDatabase } from '@/lib/mongoose'
 import { GetPaginationParams, IUpdateUser } from './types'
+import type { PublicInstructor } from '@/app.types'
 import User from '@/database/user.model'
 import { revalidatePath } from 'next/cache'
 import Review from '@/database/review.model'
 import Course from '@/database/course.model'
 import { cache } from 'react'
-import { auth, currentUser } from '@clerk/nextjs/server'
+import { auth } from '@clerk/nextjs/server'
+import { ensureCurrentProfile } from '@/lib/account-profile'
 import Notification from '@/database/notification.model'
 
 
@@ -200,37 +204,21 @@ export const getUserById = cache (async (clerkId: string) => {
 export const getUser = async (clerkId: string) => {
   try {
     const { userId } = await auth()
-    if (!userId || userId !== clerkId) {
-      console.warn('[auth:profile]', { signedIn: Boolean(userId), sessionMatches: false })
-      throw new Error('Unauthorized')
-    }
-
-    await connectToDatabase()
-    const user = await User.findOne({ clerkId: userId }).select(
-      'fullName picture clerkId email role isAdmin'
-    )
-
-    if (!user) {
-      const clerkUser = await currentUser()
-      const primaryEmail = clerkUser?.emailAddresses.find(
-        address => address.id === clerkUser.primaryEmailAddressId
-      )
-      const emailMatch = primaryEmail?.emailAddress
-        ? await User.exists({ email: primaryEmail.emailAddress }).collation({ locale: 'en', strength: 2 })
-        : null
-
-      console.warn('[auth:profile]', {
-        signedIn: true,
-        database: User.db.name,
-        profileFound: false,
-        clerkProfileFound: Boolean(clerkUser),
-        sameEmailDifferentClerkId: Boolean(emailMatch),
-      })
-      return 'notFound'
-    }
+    if (!userId || userId !== clerkId) return null
+    const user = await ensureCurrentProfile(userId)
+    if (!user) return 'notFound'
 
     console.info('[auth:profile]', { signedIn: true, database: User.db.name, profileFound: true })
-    return JSON.parse(JSON.stringify(user))
+    // Do not serialize the Stripe customer ID or any other private model fields.
+    return JSON.parse(JSON.stringify({
+      _id: user._id,
+      clerkId: user.clerkId,
+      fullName: user.fullName,
+      picture: user.picture,
+      email: user.email,
+      role: user.role,
+      isAdmin: user.isAdmin,
+    }))
   } catch (error) {
     console.error('[auth:profile] lookup failed', { type: error instanceof Error ? error.name : 'unknown' })
     throw new Error('Error fetching user. Please try again.')
@@ -240,6 +228,7 @@ export const getUser = async (clerkId: string) => {
 export const getUserReviews = async (clerkId: string) => {
 	try {
 		await connectToDatabase()
+		await requireActor(clerkId)
 		const user = await User.findOne({ clerkId }).select('_id')
 
 		const reviews = await Review.find({ user: user._id })
@@ -253,9 +242,49 @@ export const getUserReviews = async (clerkId: string) => {
 	}
 }
 
+// Public directory: expose only the fields required by instructor cards.
+export const getPublicInstructors = async (params: GetPaginationParams): Promise<{ instructors: PublicInstructor[]; totalInstructors: number; isNext: boolean }> => {
+  try {
+    await connectToDatabase()
+    const { page = 1, pageSize = 8 } = params
+    if (!Number.isSafeInteger(page) || page < 1 ||
+        !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 50 ||
+        !Number.isSafeInteger((page - 1) * pageSize)) {
+      throw new Error('Invalid pagination')
+    }
+    const query = { role: 'instructor' }
+    const skip = (page - 1) * pageSize
+    const [instructors, totalInstructors] = await Promise.all([
+      User.find(query)
+        .select('_id clerkId fullName picture job')
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(pageSize)
+        .lean(),
+      User.countDocuments(query),
+    ])
+    const publicInstructors: PublicInstructor[] = instructors.map((row: { _id: unknown; clerkId: string; fullName?: string; picture?: string; job?: string }) => ({
+      _id: String(row._id),
+      clerkId: row.clerkId,
+      fullName: row.fullName ?? '',
+      picture: row.picture ?? '',
+      job: row.job ?? '',
+    }))
+    return {
+      instructors: publicInstructors,
+      totalInstructors,
+      isNext: totalInstructors > skip + instructors.length,
+    }
+  } catch (error) {
+    console.error('[instructors:public] lookup failed', { type: error instanceof Error ? error.name : 'unknown' })
+    throw new Error('Error getting public instructors')
+  }
+}
+
 export const getAdminInstructors = async (params: GetPaginationParams) => {
 	try {
 		await connectToDatabase()
+		await requireAdmin()
 		const { page = 1, pageSize = 3 } = params
 
 		const skipAmount = (page - 1) * pageSize
@@ -277,6 +306,7 @@ export const getAdminInstructors = async (params: GetPaginationParams) => {
 export const getInstructors = async () => {
 	try {
 		await connectToDatabase()
+		await requireAdmin()
 		return await User.find({ approvedInstructor: true }).select(
 			'isAdmin role email website youtube github job clerkId'
 		)

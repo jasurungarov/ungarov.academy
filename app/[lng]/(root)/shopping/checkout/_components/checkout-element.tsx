@@ -33,6 +33,7 @@ function CheckoutElement({ cards }: Props) {
 	const [error, setError] = useState('')
 	const [loading, setLoading] = useState(false)
 	const [coupon, setCoupon] = useState(0)
+	const [couponCode, setCouponCode] = useState<string>()
 
 	const t = useTranslate()
 	const { totalPrice, taxes, carts } = useCart()
@@ -48,6 +49,7 @@ function CheckoutElement({ cards }: Props) {
 			const res = await applyCoupon(code)
 			if (res.valid) {
 				setCoupon(res.percent_off)
+				setCouponCode(code)
 			}
 		} catch (error) {
 			const result = error as Error
@@ -58,7 +60,7 @@ function CheckoutElement({ cards }: Props) {
 		}
 	}
 
-	const onRemove = () => setCoupon(0)
+	const onRemove = () => { setCoupon(0); setCouponCode(undefined) }
 
 	return (
 		<div className='container mx-auto mt-12 max-w-6xl'>
@@ -74,7 +76,7 @@ function CheckoutElement({ cards }: Props) {
 							</p>
 
 							<Elements stripe={stripePromise}>
-								<Checkout cards={cards} coupon={coupon} />
+								<Checkout cards={cards} coupon={coupon} couponCode={couponCode} />
 							</Elements>
 						</CardContent>
 					</Card>

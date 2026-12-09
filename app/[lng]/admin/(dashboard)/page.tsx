@@ -7,13 +7,13 @@ import InstructorReviewCard from "@/components/cards/instructor-review.card";
 import InstructorCard from "@/components/cards/instructor.card";
 import StatisticsCard from "@/components/cards/statistics.card";
 import Header from "@/components/shared/header";
-import { auth } from '@clerk/nextjs'
+import { auth } from '@clerk/nextjs/server'
 import { MessageSquare, MonitorPlay, User } from "lucide-react";
 import { redirect } from 'next/navigation'
 import { GrMoney } from "react-icons/gr";
 
 async function Page() {
-  const { userId } = auth()
+  const { userId } = await auth()
 	const user = await getRole(userId!)
 
 	if (!user.isAdmin) return redirect('/')

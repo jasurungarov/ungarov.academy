@@ -17,8 +17,8 @@ export default function Page() {
       routing="path"
       path={`/${lng}/sign-up`}
       signInUrl={`/${lng}/sign-in`}
-      afterSignInUrl={`/${lng}/?auth_event=login`}
-      afterSignUpUrl={`/${lng}/?auth_event=sign_up`}
+      signInFallbackRedirectUrl={`/${lng}/?auth_event=login`}
+      fallbackRedirectUrl={`/${lng}/?auth_event=sign_up`}
     />
   );
 }

@@ -1,3 +1,4 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { translation } from "@/i18n/server";
 import { fallbackLng, languages } from "@/i18n/settings";
 import type { Metadata } from "next";
@@ -20,7 +21,7 @@ interface Props {
   params: { lng: string };
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+async function generateMetadataResolved({ params }: Props): Promise<Metadata> {
   const lng = languages.includes(params.lng) ? params.lng : fallbackLng;
 
   const { t } = await translation(lng);
@@ -60,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PrivacyPolicyPage({ params }: Props) {
+async function PrivacyPolicyPage({ params }: Props) {
   const lng = languages.includes(params.lng) ? params.lng : fallbackLng;
 
   const { t } = await translation(lng);
@@ -132,4 +133,12 @@ export default async function PrivacyPolicyPage({ params }: Props) {
       </footer>
     </article>
   );
+}
+
+export async function generateMetadata(props: AsyncRouteProps<Parameters<typeof generateMetadataResolved>[0]>) {
+  return generateMetadataResolved(await resolveRouteProps<Parameters<typeof generateMetadataResolved>[0]>(props));
+}
+
+export default async function Route(props: AsyncRouteProps<Parameters<typeof PrivacyPolicyPage>[0]>) {
+  return PrivacyPolicyPage(await resolveRouteProps<Parameters<typeof PrivacyPolicyPage>[0]>(props));
 }

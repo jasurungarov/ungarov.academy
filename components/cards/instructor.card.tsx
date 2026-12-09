@@ -1,10 +1,10 @@
 import { instructorPath } from "@/lib/seo-paths";
-import { IUser } from "@/app.types";
+import type { PublicInstructor } from "@/app.types";
 import Link from "next/link";
 import CustomImage from '../shared/custom-image'
 
 interface Props {
-  instructor: IUser;
+  instructor: PublicInstructor;
 }
 function InstructorCard({ instructor }: Props) {
   return (

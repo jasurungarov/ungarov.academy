@@ -1,3 +1,4 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { getBlogById } from "@/actions/blog.action";
 import { Separator } from "@/components/ui/separator";
 import { Images, Settings } from "lucide-react";
@@ -52,4 +53,6 @@ async function Page({ params }: { params: { blogId: string } }) {
   );
 }
 
-export default Page;
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Page>[0]>) {
+  return Page(await resolveRouteProps<Parameters<typeof Page>[0]>(props));
+}

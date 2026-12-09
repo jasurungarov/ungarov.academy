@@ -1,5 +1,6 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { getFeaturedCourses } from "@/actions/course.action";
-import { getAdminInstructors } from "@/actions/user.action";
+import { getPublicInstructors } from "@/actions/user.action";
 import JsonLd from "@/components/shared/json-ld";
 import {
   createSeoMetadata,
@@ -14,7 +15,7 @@ import Instructor from "./_components/instructor";
 import LearningJourney from "./_components/learning-journey";
 import LeavesLazy from "./_components/leaves-lazy";
 
-export async function generateMetadata({
+async function generateMetadataResolved({
   params,
 }: {
   params: { lng: string };
@@ -29,7 +30,7 @@ export async function generateMetadata({
 
 async function Page() {
   const courses = await getFeaturedCourses();
-  const instructorData = await getAdminInstructors({ pageSize: 4 });
+  const instructorData = await getPublicInstructors({ pageSize: 4 });
 
   return (
     <>
@@ -41,7 +42,7 @@ async function Page() {
       <FeaturedCourses courses={JSON.parse(JSON.stringify(courses))} />
       <Categories />
       <Instructor
-        instructors={JSON.parse(JSON.stringify(instructorData.instructors))}
+        instructors={instructorData.instructors}
       />
       <LearningJourney />
     </>
@@ -49,3 +50,7 @@ async function Page() {
 }
 
 export default Page;
+
+export async function generateMetadata(props: AsyncRouteProps<Parameters<typeof generateMetadataResolved>[0]>) {
+  return generateMetadataResolved(await resolveRouteProps<Parameters<typeof generateMetadataResolved>[0]>(props));
+}

@@ -1,5 +1,6 @@
 'use server'
 
+import { requireActor } from "@/lib/authorization"
 import User from '@/database/user.model'
 import { connectToDatabase } from '@/lib/mongoose'
 import stripe from '@/lib/stripe'
@@ -8,7 +9,10 @@ import { revalidatePath } from 'next/cache'
 export const createCustomer = async (userId: string) => {
 	try {
 		await connectToDatabase()
-		const user = await User.findById(userId).select('email fullName')
+		const actor = await requireActor()
+		if (String(actor._id) !== String(userId)) throw new Error('Forbidden')
+		const user = await User.findById(userId).select('email fullName customerId')
+		if (user.customerId) return await stripe.customers.retrieve(user.customerId)
 		const { email, fullName } = user
 
 		const customer = await stripe.customers.create({
@@ -29,7 +33,7 @@ export const createCustomer = async (userId: string) => {
 export const getCustomer = async (clerkId: string) => {
 	try {
 		await connectToDatabase()
-		const user = await User.findOne({ clerkId }).select('customerId')
+		const user = await requireActor(clerkId)
 		const { _id, customerId } = user
 
 		if (!customerId) return await createCustomer(_id)
@@ -45,8 +49,14 @@ export const atachPayment = async (
 	customer: string,
 	path?: string
 ) => {	try {
-	path && revalidatePath(path)
-		return await stripe.paymentMethods.attach(paymentMethod, { customer })
+	const actor = await requireActor()
+		if (!actor.customerId || actor.customerId !== customer) throw new Error('Forbidden')
+		const method = await stripe.paymentMethods.retrieve(paymentMethod)
+		const owner = typeof method.customer === 'string' ? method.customer : method.customer?.id
+		if (owner && owner !== customer) throw new Error('Forbidden')
+		const result = owner === customer ? method : await stripe.paymentMethods.attach(paymentMethod, { customer })
+		if (path) revalidatePath(path)
+		return result
 	} catch (error) {
 		const result = error as Error
 		throw new Error(result.message)
@@ -58,6 +68,10 @@ export const detachPaymentMethod = async (
 	path: string
 ) => {
 	try {
+		const actor = await requireActor()
+		const method = await stripe.paymentMethods.retrieve(paymentMethod)
+		const owner = typeof method.customer === 'string' ? method.customer : method.customer?.id
+		if (!actor.customerId || owner !== actor.customerId) throw new Error('Forbidden')
 		await stripe.paymentMethods.detach(paymentMethod)
 		revalidatePath(path)
 	} catch (error) {
@@ -69,10 +83,12 @@ export const detachPaymentMethod = async (
 export const getCustomerCards = async (clerkId: string) => {
 	try {
 		await connectToDatabase()
-		const customer = await getCustomer(clerkId)
+		const actor = await requireActor(clerkId)
+		// A read-only dashboard must not create Stripe customers.
+		if (!actor.customerId) return []
 
 		const paymentMethods = await stripe.paymentMethods.list({
-			customer: customer.id,
+			customer: actor.customerId,
 			type: 'card',
 			limit: 10,
 		})

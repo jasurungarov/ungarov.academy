@@ -5,7 +5,7 @@ import InstructorCourseCard from "@/components/cards/instructor-course.card";
 import ReviewCard from "@/components/cards/review.card";
 import StatisticsCard from "@/components/cards/statistics.card";
 import { formatNumber } from "@/lib/utils";
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { MessageSquare, MonitorPlay } from "lucide-react";
 import { redirect } from "next/navigation";
 import { GrMoney } from "react-icons/gr";
@@ -13,7 +13,7 @@ import { PiStudent } from "react-icons/pi";
 import Header from "../../../../components/shared/header";
 
 async function Page() {
-  const { userId } = auth();
+  const { userId } = await auth();
   const user = await getRole(userId!);
 
   if (user.role !== "instructor") return redirect("/");

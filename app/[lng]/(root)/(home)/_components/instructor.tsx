@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { IUser } from "@/app.types";
+import type { PublicInstructor } from "@/app.types";
 import InstructorCard from "@/components/cards/instructor.card";
 import { Button } from "@/components/ui/button";
 import useTranslate from "@/hooks/use-translate";
@@ -9,7 +9,7 @@ import { MoveUpRight } from "lucide-react";
 import Link from "next/link";
 
 interface Props {
-  instructors: IUser[];
+  instructors: PublicInstructor[];
 }
 function Instructor({ instructors }: Props) {
   const t = useTranslate();

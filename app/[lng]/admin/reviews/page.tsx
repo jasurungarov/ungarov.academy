@@ -1,3 +1,4 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { getAdminReviews } from '@/actions/review.action'
 import { SearchParamsProps } from '@/app.types'
 import InstructorReviewCard from '@/components/cards/instructor-review.card'
@@ -33,4 +34,6 @@ async function Page({ searchParams }: SearchParamsProps) {
 	)
 }
 
-export default Page
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Page>[0]>) {
+  return Page(await resolveRouteProps<Parameters<typeof Page>[0]>(props));
+}

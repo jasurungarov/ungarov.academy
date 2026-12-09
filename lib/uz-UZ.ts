@@ -12,8 +12,8 @@ const commonTexts = {
 	},
 } as const
 
-export const uzUZ: LocalizationResource = {
-	locale: 'ru-RU',
+const legacyUzUZ = {
+	locale: 'uz-UZ',
 	socialButtonsBlockButton: '{{provider|titleize}} orqali davom etish',
 	dividerText: 'yoki',
 	formFieldLabel__emailAddress: 'Pochta',
@@ -340,12 +340,14 @@ export const uzUZ: LocalizationResource = {
 			},
 		},
 		passwordPage: {
-			title: 'Parolni sozlash',
-			changePasswordTitle: "Parolni o'zgartirish",
-			successMessage: "Sizning parolingiz qo'shildi.",
-			changePasswordSuccessMessage: 'Sizning parolingiz yangilandi.',
-			sessionsSignedOutSuccessMessage:
+			title__set: 'Parolni sozlash',
+			title__update: "Parolni o'zgartirish",
+			successMessage__set: "Parolingiz muvaffaqiyatli sozlandi.",
+			successMessage__update: 'Parolingiz muvaffaqiyatli yangilandi.',
+			successMessage__signOutOfOtherSessions:
 				'Barcha boshqa qurilmalar tizimdan chiqarildi.',
+			checkboxInfoText__signOutOfOtherSessions: 'Boshqa qurilmalardagi seanslarni yakunlash',
+			readonly: "Parolingizni hozircha o'zgartirib bo'lmaydi.",
 		},
 		mfaPage: {
 			title: "Ikki bosqichli autentifikatsiyani qo'shish",
@@ -646,3 +648,6 @@ export const uzUZ: LocalizationResource = {
 		numeric: "{{ date | numeric('ru-RU') }}",
 	},
 } as const
+
+// Keep legacy Uzbek translations; Clerk fills new missing strings from its defaults.
+export const uzUZ: LocalizationResource = legacyUzUZ;

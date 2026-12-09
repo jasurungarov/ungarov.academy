@@ -1,6 +1,10 @@
 "use server";
 
+import { requireActor, requireAdmin, requireInstructor, requireCourseManager, requireCourseAccess, allowedFields } from "@/lib/authorization";
+
 import { ICourse, ILesson } from "@/app.types";
+import stripe from "@/lib/stripe";
+import Notification from "@/database/notification.model";
 import Course from "@/database/course.model";
 import Lesson from "@/database/lesson.model";
 import Purchase from "@/database/purchase.model";
@@ -11,7 +15,7 @@ import User from "@/database/user.model";
 import { escapeSearchRegex } from "@/lib/seo-paths";
 import { connectToDatabase } from "@/lib/mongoose";
 import { calculateTotalDuration } from "@/lib/utils";
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { cache } from "react";
 import {
@@ -24,8 +28,8 @@ import {
 export const createCourse = async (data: ICreateCourse, clerkId: string) => {
   try {
     await connectToDatabase();
-    const user = await User.findOne({ clerkId });
-    await Course.create({ ...data, instructor: user._id });
+    const user = await requireInstructor(clerkId);
+    await Course.create({ ...allowedFields(data, ["title", "description", "learning", "requirements", "level", "category", "language", "oldPrice", "currentPrice", "previewImage", "slug", "tags"]), instructor: user._id });
     revalidatePath("/en/instructor/my-courses");
   } catch (error) {
     throw new Error("Something went wrong while creating the course.");
@@ -36,6 +40,7 @@ export const getCourses = async (params: GetCourseParams) => {
   try {
     await connectToDatabase();
     const { clerkId, page = 1, pageSize = 3, publishedOnly = false } = params;
+    if (!publishedOnly) await requireInstructor(clerkId);
     const skipAmout = (page - 1) * pageSize;
     const user = await User.findOne({ clerkId });
     if (!user) return { courses: [], isNext: false, totalCourses: 0, totalEarnings: 0, totalStudents: 0 };
@@ -85,6 +90,7 @@ export const getCourses = async (params: GetCourseParams) => {
 export const getCourseById = async (id: String) => {
   try {
     await connectToDatabase();
+    await requireCourseManager(id);
     const course = await Course.findById(id).select("+telegramInviteLink");
     return course as ICourse;
   } catch (error) {
@@ -99,7 +105,8 @@ export const updateCourse = async (
 ) => {
   try {
     await connectToDatabase();
-    await Course.findByIdAndUpdate(id, updateData);
+    await requireCourseManager(id);
+    await Course.findByIdAndUpdate(id, { $set: allowedFields(updateData, ["title", "description", "learning", "requirements", "level", "category", "language", "oldPrice", "currentPrice", "previewImage", "slug", "tags", "published", "telegramInviteLink"]) }, { runValidators: true });
     revalidatePath(path);
   } catch (error) {
     throw new Error("Something went wrong while updating course.");
@@ -109,6 +116,7 @@ export const updateCourse = async (
 export const deleteCourse = async (id: String, path: string) => {
   try {
     await connectToDatabase();
+    await requireCourseManager(id);
     await Course.findByIdAndDelete(id);
     revalidatePath(path);
   } catch (error) {
@@ -267,36 +275,41 @@ export const getAllCourses = async (params: GetAllCoursesParams) => {
   }
 };
 
-export const purchaseCourse = async (course: string, clerkId: string) => {
+export const purchaseCourse = async (course: string, clerkId: string, paymentIntentId: string) => {
+  const actor = await requireActor(clerkId);
+  if (typeof course !== "string" || !/^[a-f0-9]{24}$/i.test(course) || typeof paymentIntentId !== "string") throw new Error("Invalid purchase");
+  const courseId = course.toLowerCase();
+  const intent = await stripe.paymentIntents.retrieve(paymentIntentId);
+  const customerId = typeof intent.customer === "string" ? intent.customer : intent.customer?.id;
+  if (!actor.customerId || customerId !== actor.customerId || intent.status !== "succeeded" ||
+      intent.currency !== "usd" || intent.amount_received < intent.amount || intent.metadata.orderVersion !== "2" ||
+      !intent.metadata.courseIds?.split(",").includes(courseId)) throw new Error("Payment not verified");
+
+  const session = await Course.db.startSession();
   try {
-    await connectToDatabase();
-    const user = await User.findOne({ clerkId });
-    const checkCourse = await Course.findById(course)
-      .select("purchases")
-      .populate({
-        path: "purchases",
-        model: Purchase,
-        match: { user: user._id },
-      });
-
-    if (checkCourse.purchases.length > 0)
-      return JSON.parse(JSON.stringify({ status: 200 }));
-
-    const purchase = await Purchase.create({ user: user._id, course });
-
-    await Course.findByIdAndUpdate(course, {
-      $push: { purchases: purchase._id },
+    await session.withTransaction(async () => {
+      const item = await Course.findById(courseId).select("instructor").session(session);
+      if (!item) throw new Error("Course not found");
+      const existing = await Purchase.findOne({ user: actor._id, course: courseId }).session(session);
+      if (existing) return;
+      const [purchase] = await Purchase.create([{ user: actor._id, course: courseId }], { session });
+      await Course.findByIdAndUpdate(courseId, { $addToSet: { purchases: purchase._id } }, { session });
+      const instructor = await User.findById(item.instructor).select("clerkId").session(session);
+      await Notification.create([
+        { user: actor.clerkId, message: "messageCoursePurchased" },
+        ...(instructor ? [{ user: instructor.clerkId, message: "messageCourseSold" }] : []),
+      ], { session });
     });
-
-    return JSON.parse(JSON.stringify({ status: 200 }));
-  } catch (error) {
-    throw new Error("Something went wrong while purchasing course!");
+  } finally {
+    await session.endSession();
   }
+  return { status: 200 };
 };
 
 export const getDashboardCourse = async (clerkId: string, courseId: string) => {
   try {
     await connectToDatabase();
+    await requireCourseAccess(courseId, clerkId);
     const course = await Course.findById(courseId).select("title");
     const sections = await Section.find({ course: courseId })
       .select("title")
@@ -335,6 +348,7 @@ export const getDashboardCourse = async (clerkId: string, courseId: string) => {
 export const addFavouriteCourse = async (courseId: string, clerkId: string) => {
   try {
     await connectToDatabase();
+    await requireActor(clerkId);
     const isFavourite = await User.findOne({
       clerkId,
       favouriteCourses: courseId,
@@ -355,6 +369,7 @@ export const addFavouriteCourse = async (courseId: string, clerkId: string) => {
 export const addArchiveCourse = async (courseId: string, clerkId: string) => {
   try {
     await connectToDatabase();
+    await requireActor(clerkId);
     const isArchive = await User.findOne({ clerkId, archiveCourses: courseId });
     if (isArchive) {
       throw new Error("Course is already in archive");
@@ -372,6 +387,8 @@ export const addArchiveCourse = async (courseId: string, clerkId: string) => {
 export const getIsPurchase = async (clerkId: string, courseId: string) => {
   try {
     await connectToDatabase();
+    const session = await auth();
+    if (!session.userId || session.userId !== clerkId) return false;
     const user = await User.findOne({ clerkId });
     if (!user) return false;
     const isPurchased = await Purchase.findOne({
@@ -388,6 +405,7 @@ export const getIsPurchase = async (clerkId: string, courseId: string) => {
 export const addWishlistCourse = async (courseId: string, clerkId: string) => {
   try {
     await connectToDatabase();
+    await requireActor(clerkId);
     const isWhishlist = await User.findOne({
       clerkId,
       wishlistCourses: courseId,
@@ -410,6 +428,7 @@ export const addWishlistCourse = async (courseId: string, clerkId: string) => {
 export const getProgressCourse = async (clerkId: string, courseId: string) => {
   try {
     await connectToDatabase();
+    await requireActor(clerkId);
 
     const sections = await Section.find({ course: courseId }).populate({
       path: "lessons",
@@ -438,6 +457,7 @@ export const getProgressCourse = async (clerkId: string, courseId: string) => {
 export const getStudentCourse = async (clerkId: string) => {
   try {
     await connectToDatabase();
+    await requireActor(clerkId);
     const user = await User.findOne({ clerkId }).select("_id");
 
     const purchasedCourses = await Purchase.find({ user: user._id }).populate({
@@ -468,6 +488,7 @@ export const getStudentCourse = async (clerkId: string) => {
 export const getWishlist = async (clerkId: string) => {
   try {
     await connectToDatabase();
+    await requireActor(clerkId);
     const user = await User.findOne({ clerkId }).select("wishlistCourses");
 
     const wishlistCourses = await Course.find({
@@ -489,6 +510,7 @@ export const getWishlist = async (clerkId: string) => {
 export const getAdminCourses = async (params: GetPaginationParams) => {
   try {
     await connectToDatabase();
+    await requireAdmin();
     const { page = 1, pageSize = 3 } = params;
 
     const skipAmount = (page - 1) * pageSize;
@@ -514,7 +536,7 @@ export const getAdminCourses = async (params: GetPaginationParams) => {
 
 // Bu ham vaqtinchalik telegramga yonaltrib turishlik uchungina #telegram
 export const joinFreeCourse = async (courseId: string) => {
-  const { userId } = auth();
+  const { userId } = await auth();
 
   await connectToDatabase();
 

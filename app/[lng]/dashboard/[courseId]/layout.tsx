@@ -1,3 +1,4 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import type { Metadata } from "next";
 import ReviewModal from "@/components/modals/review.modal";
 import { ChildProps } from "@/types";
@@ -28,4 +29,6 @@ function Layout({ params: { courseId, lng }, children }: Props) {
   );
 }
 
-export default Layout;
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Layout>[0]>) {
+  return Layout(await resolveRouteProps<Parameters<typeof Layout>[0]>(props));
+}

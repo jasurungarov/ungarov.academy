@@ -1,5 +1,7 @@
 'use server'
 
+import { requireActor, requireAdmin, requireInstructor, requireCourseAccess, requireCourseManager, allowedFields } from "@/lib/authorization";
+
 import { IReview } from '@/app.types'
 import User from '@/database/user.model'
 import { connectToDatabase } from '@/lib/mongoose'
@@ -15,9 +17,9 @@ export const createReview = async (
 ) => {
   try {
     await connectToDatabase()
-    const user = await User.findOne({ clerkId })
+    const user = await requireCourseAccess(course, clerkId)
     await Review.create({
-      ...data,
+      ...allowedFields(data, ["data", "rating"]),
       user: user._id,
       course,
     })
@@ -29,7 +31,7 @@ export const createReview = async (
 export const getReview = async (course: string, clerkId: string) => {
   try {
     await connectToDatabase()
-    const user = await User.findOne({ clerkId })
+    const user = await requireActor(clerkId)
     const review = await Review.findOne({ course, user: user._id })
     return JSON.parse(JSON.stringify(review))
   } catch (error) {
@@ -41,7 +43,10 @@ export const updateReview = async (
   data: Partial<IReview>) => {
   try {
     await connectToDatabase()
-    await Review.findByIdAndUpdate(data._id, data)
+    const actor = await requireActor()
+    const review = await Review.findOne({ _id: data._id, user: actor._id })
+    if (!review) throw new Error("Forbidden")
+    await Review.findByIdAndUpdate(data._id, { $set: allowedFields(data, ["data", "rating"]) }, { runValidators: true })
   } catch (error) {
     throw new Error('Error updating review')
   }
@@ -54,7 +59,7 @@ export const getReviews = async (params: GetReviewParams) => {
 
     const skipAmount = (Number(page) - 1) * Number(pageSize)
 
-    const user = await User.findOne({ clerkId })
+    const user = await requireInstructor(clerkId)
     const courses = await Course.find({ instructor: user._id })
 
     const reviews = await Review.find({ course: { $in: courses } })
@@ -90,6 +95,9 @@ export const setFlag = async (
 ) => {
 	try {
 		await connectToDatabase()
+		const review = await Review.findById(reviewId).select("course")
+		if (!review) throw new Error("Not found")
+		await requireCourseManager(String(review.course))
 		await Review.findByIdAndUpdate(reviewId, { isFlag })
 		revalidatePath(path)
 	} catch (error) {
@@ -147,6 +155,7 @@ export const getReviewsPercentage = async (id: string) => {
 export const getAdminReviews = async (params: GetPaginationParams) => {
 	try {
 		await connectToDatabase()
+		await requireAdmin()
 		const { page = 1, pageSize = 3 } = params
 
 		const skipAmount = (page - 1) * pageSize

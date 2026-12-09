@@ -1,7 +1,6 @@
 "use client";
 
 import { purchaseCourse } from "@/actions/course.action";
-import { sendNotification } from '@/actions/notification.action'
 import { payment } from "@/actions/payment.action";
 import { ICard } from "@/app.types";
 import PaymentForm from "@/components/forms/payment.form";
@@ -20,15 +19,16 @@ import {
   useStripe,
 } from "@stripe/react-stripe-js";
 import { AlertCircle, ArrowRight } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
 interface Props {
   cards: ICard[];
   coupon: number;
+  couponCode?: string;
 }
-function Checkout({ cards, coupon }: Props) {
+function Checkout({ cards, coupon, couponCode }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [radioValue, setRadioValue] = useState<string>("0");
@@ -37,6 +37,7 @@ function Checkout({ cards, coupon }: Props) {
   const t = useTranslate();
   const { userId } = useAuth();
   const router = useRouter();
+  const { lng } = useParams<{ lng: string }>();
   const elements = useElements();
   const stripe = useStripe();
 
@@ -90,8 +91,7 @@ function Checkout({ cards, coupon }: Props) {
     if (!stripe || !elements) return null;
     setLoading(true);
     try {
-      const price = totalPrice(coupon) + taxes();
-      const clientSecret = await payment(price, userId!, paymentMethod);
+      const clientSecret = await payment(userId!, paymentMethod, carts.map(course => course._id), couponCode);
 
       const { error, paymentIntent } = await stripe.confirmCardPayment(
         clientSecret!,
@@ -101,12 +101,11 @@ function Checkout({ cards, coupon }: Props) {
         setLoading(false);
         setError(`${t("paymentError")} ${error.message}`);
       } else {
+        if (!paymentIntent || paymentIntent.status !== "succeeded") throw new Error("Payment not completed");
         for (const course of carts) {
-          await purchaseCourse(course._id, userId!)
-					await sendNotification(course.instructor.clerkId, 'messageCourseSold')
+          await purchaseCourse(course._id, userId!, paymentIntent.id);
         }
-        await sendNotification(userId!, 'messageCoursePurchased')
-        router.push(`/shopping/success?pi=${paymentIntent.id}`);
+        router.push(`/${lng}/shopping/success?pi=${paymentIntent.id}`);
         setTimeout(clearCart, 5000);
       }
     } catch (error) {
