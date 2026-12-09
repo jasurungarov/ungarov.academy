@@ -9,6 +9,7 @@ import { ChildProps } from "@/types";
 import { ClerkProvider } from "@clerk/nextjs";
 import { dir } from "i18next";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Roboto, Space_Grotesk as SpaceGrotesk } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
@@ -84,6 +85,7 @@ interface Props extends ChildProps {
 }
 
 function RootLayout({ children, params: { lng } }: Props) {
+  if (!languages.includes(lng)) notFound();
   const local = localization(lng);
 
   return (
