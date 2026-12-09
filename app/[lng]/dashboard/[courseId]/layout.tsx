@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-
-export const metadata: Metadata = { robots: { index: false, follow: false } };
-
 import ReviewModal from "@/components/modals/review.modal";
 import { ChildProps } from "@/types";
 import Navbar from "./_components/navbar";
 import Sidebar from "./_components/sidebar";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 interface Props extends ChildProps {
   params: { lng: string; courseId: string };

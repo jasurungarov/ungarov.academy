@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-
-export const metadata: Metadata = { robots: { index: false, follow: false } };
-
 import { ChildProps } from "@/types";
 import Navbar from "../../../components/shared/navbar";
 import Sidebar from "../../../components/shared/sidebar";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 function Layout({ children }: ChildProps) {
   return (

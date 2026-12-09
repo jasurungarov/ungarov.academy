@@ -6,9 +6,9 @@ import Course from "@/database/course.model";
 import Blog from "@/database/blog.model";
 import User from "@/database/user.model";
 
-export const dynamic = "force-dynamic";
-
 import { SITE_URL, localizedUrl, coursePath, blogPath, instructorPath } from "@/lib/seo-paths";
+
+export const dynamic = "force-dynamic";
 
 const STATIC_ROUTES = [
   "",
