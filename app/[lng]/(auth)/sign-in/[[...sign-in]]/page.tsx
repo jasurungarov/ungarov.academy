@@ -11,9 +11,10 @@ export default function Page() {
 
   return (
     <SignIn
-      appearance={{ baseTheme: resolvedTheme === "dark" ? dark : undefined
-			 }}
-      path="/:lng/sign-in"
+      appearance={{ baseTheme: resolvedTheme === "dark" ? dark : undefined }}
+      routing="path"
+      path={`/${lng}/sign-in`}
+      signUpUrl={`/${lng}/sign-up`}
       afterSignInUrl={`/${lng}/?auth_event=login`}
       afterSignUpUrl={`/${lng}/?auth_event=sign_up`}
     />
