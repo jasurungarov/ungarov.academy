@@ -4,7 +4,9 @@ import {
   getFeaturedCourses,
   getIsPurchase,
 } from "@/actions/course.action";
-import { ICourse } from "@/app.types";
+import { ICourse, IReview, ISection } from "@/app.types";
+import { getCoursesSections } from "@/actions/section.action";
+import { getCourseReviews } from "@/actions/review.action";
 import CourseCard from "@/components/cards/course.card";
 import JsonLd from "@/components/shared/json-ld";
 import TopBar from "@/components/shared/top-bar";
@@ -101,10 +103,12 @@ async function Page({ params: { lng, slug } }: Props) {
 
   const [{ t }, { userId }] = await Promise.all([translation(lng), auth()]);
 
-  const [courseJSON, coursesJSON, isPurchase] = await Promise.all([
+  const [courseJSON, coursesJSON, isPurchase, sections, reviews] = await Promise.all([
     getDetailedCourse(courseId),
     getFeaturedCourses(),
     userId ? getIsPurchase(userId, courseId) : Promise.resolve(false),
+    getCoursesSections(courseId).catch((error) => { console.error("Public curriculum unavailable", error); return []; }) as Promise<ISection[]>,
+    getCourseReviews(courseId, 6).catch((error) => { console.error("Public course reviews unavailable", error); return []; }) as Promise<IReview[]>,
   ]);
 
   if (!courseJSON) {
@@ -164,7 +168,7 @@ async function Page({ params: { lng, slug } }: Props) {
         <div className="grid grid-cols-3 gap-4 pt-12">
           <div className="col-span-2 max-lg:col-span-3">
             <Hero {...course} />
-            <Overview {...course} />
+            <Overview course={course} sections={sections} reviews={reviews} />
           </div>
 
           <div className="col-span-1 max-lg:col-span-3">

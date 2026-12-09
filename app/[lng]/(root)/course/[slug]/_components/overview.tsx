@@ -1,12 +1,8 @@
 "use client";
 
-import { getCourseReviews } from "@/actions/review.action";
-import { getCoursesSections } from "@/actions/section.action";
 import { ICourse, IReview, ISection } from "@/app.types";
 import ReviewCard from "@/components/cards/review.card";
 import NoResult from "@/components/shared/no-result";
-import ReviewLoading from "@/components/shared/review-loading";
-import SectionLoading from "@/components/shared/section-loading";
 import { Accordion } from "@/components/ui/accordion";
 import { Separator } from "@/components/ui/separator";
 import useTranslate from "@/hooks/use-translate";
@@ -18,33 +14,11 @@ import {
   MonitorPlay,
   Star,
 } from "lucide-react";
-import { useEffect, useState } from "react";
 import AllReviews from "./all-reviews";
 import SectionList from "./section-list";
 
-function Overview(course: ICourse) {
-  const [isLoading, setIsLoading] = useState(true);
-  const [sections, setSections] = useState<ISection[]>([]);
-  const [reviews, setReviews] = useState<IReview[]>([]);
-
+function Overview({ course, sections, reviews }: { course: ICourse; sections: ISection[]; reviews: IReview[] }) {
   const t = useTranslate();
-
-  useEffect(() => {
-    const getData = async () => {
-      try {
-        const [sections, reviews] = await Promise.all([
-          getCoursesSections(course._id),
-          getCourseReviews(course._id, 6),
-        ]);
-        setSections(sections);
-        setReviews(reviews);
-        setIsLoading(false);
-      } catch (error) {
-        setIsLoading(false);
-      }
-    };
-    getData();
-  }, [course._id]);
 
   return (
     <>
@@ -102,19 +76,11 @@ function Overview(course: ICourse) {
         </div>
 
         <Separator className="my-3" />
-        {isLoading ? (
-          <div className="mt-4 flex flex-col gap-1">
-            {Array.from({ length: course.totalSections }).map((_, i) => (
-              <SectionLoading key={i} />
-            ))}
-          </div>
-        ) : (
-          <Accordion type="single" collapsible>
-            {sections.map((section) => (
-              <SectionList key={section._id} {...section} />
-            ))}
-          </Accordion>
-        )}
+        <Accordion type="single" collapsible>
+          {sections.map((section) => (
+            <SectionList key={section._id} {...section} />
+          ))}
+        </Accordion>
       </div>
 
       <div className="mt-8 rounded-md bg-secondary p-4 lg:p-6">
@@ -132,9 +98,7 @@ function Overview(course: ICourse) {
         </div>
       </div>
 
-      {isLoading ? (
-        <ReviewLoading />
-      ) : reviews.length ? (
+      {reviews.length ? (
         <div className="mt-8 flex flex-col pb-20">
           <div className="mt-6 flex items-center gap-1 font-space-grotesk text-xl">
             <Star className="fill-[#DD6B20] text-[#DD6B20]" />

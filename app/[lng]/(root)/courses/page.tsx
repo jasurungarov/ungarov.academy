@@ -1,4 +1,5 @@
 import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
+import { translation } from "@/i18n/server";
 import { parsePage, queryText } from "@/lib/seo-paths";
 import { notFound } from "next/navigation";
 import { getAllCourses } from "@/actions/course.action";
@@ -31,7 +32,8 @@ async function generateMetadataResolved({
   );
 }
 
-async function Page({ searchParams }: SearchParamsProps) {
+async function Page({ params, searchParams }: SearchParamsProps & { params: { lng: string } }) {
+  const { t } = await translation(params.lng);
   const page = parsePage(searchParams.page);
   if (page === null) notFound();
   const resultJSON = await getAllCourses({
@@ -60,7 +62,7 @@ async function Page({ searchParams }: SearchParamsProps) {
         (!searchParams.page || searchParams.page === "1") &&
         result.courses.length >= 3 && <JsonLd data={courseListSchema} />}
 
-      <TopBar label="allCourses" description="allCourseDescription" />
+      <TopBar label="allCourses" description="allCourseDescription" translated={{ label: t("seoCoursesTitle"), description: t("allCourseDescription"), home: t("home") }} />
       <AllCourses result={result} />
     </>
   );
