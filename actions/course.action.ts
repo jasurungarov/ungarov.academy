@@ -46,6 +46,25 @@ export const getCourses = async (params: GetCourseParams) => {
     if (!user) return { courses: [], isNext: false, totalCourses: 0, totalEarnings: 0, totalStudents: 0 };
     const { _id } = user;
     const query = { instructor: _id, ...(publishedOnly ? { published: true } : {}) };
+    if (publishedOnly) {
+      if (!Number.isSafeInteger(page) || page < 1 || page > 10000 || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 50) {
+        throw new Error("Invalid pagination");
+      }
+      const [courses, totalCourses, studentCounts] = await Promise.all([
+        Course.find(query)
+          .select("previewImage title slug oldPrice currentPrice instructor language")
+          .sort({ createdAt: -1, _id: -1 })
+          .skip(skipAmout)
+          .limit(pageSize)
+          .populate({ path: "instructor", select: "fullName picture clerkId", model: User }),
+        Course.countDocuments(query),
+        Course.aggregate<{ total: number }>([
+          { $match: query },
+          { $group: { _id: null, total: { $sum: { $size: { $ifNull: ["$purchases", []] } } } } },
+        ]),
+      ]);
+      return { courses, totalCourses, isNext: totalCourses > skipAmout + courses.length, totalStudents: studentCounts[0]?.total ?? 0, totalEarnings: 0 };
+    }
     const courses = await Course.find(query)
       .skip(skipAmout)
       .limit(pageSize)
@@ -159,24 +178,21 @@ export const getDetailedCourse = cache(async (id: string) => {
 
     if (!course) return null;
 
-    const sections = await Section.find({ course: id }).populate({
-      path: "lessons",
-      model: Lesson,
-    });
-
+    const [sections, reviews, purchasedStudents] = await Promise.all([
+      Section.find({ course: id }).select("lessons").populate({
+        path: "lessons",
+        model: Lesson,
+        select: "duration",
+      }),
+      Review.find({ course: id, isFlag: false }).select("rating"),
+      Purchase.countDocuments({ course: id }),
+    ]);
     const totalLessons: ILesson[] = sections
       .map((section) => section.lessons)
-      .flat();
-
-    const reviews = await Review.find({ course: id, isFlag: false }).select(
-      "rating",
-    );
+      .flat()
+      .filter((lesson: ILesson) => !!lesson?.duration);
 
     const rating = reviews.reduce((total, review) => total + review.rating, 0);
-
-    const purchasedStudents = await Purchase.find({
-      course: id,
-    }).countDocuments();
 
     const calcRating = (rating / reviews.length).toFixed(1);
 
@@ -239,6 +255,9 @@ export const getAllCourses = async (params: GetAllCoursesParams) => {
       case "russian":
         query.language = "russian";
         break;
+      case "kyrgyz":
+        query.language = "kyrgyz";
+        break;
       case "turkish":
         query.language = "turkish";
         break;
@@ -264,7 +283,7 @@ export const getAllCourses = async (params: GetAllCoursesParams) => {
       })
       .skip(skipAmout)
       .limit(pageSize)
-      .sort(sortOptions);
+      .sort({ ...sortOptions, _id: -1 });
 
     const totalCourses = await Course.countDocuments(query);
     const isNext = totalCourses > skipAmout + courses.length;

@@ -54,7 +54,7 @@ function Overview(course: ICourse) {
         </h2>
 
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {course.learning.split(", ").map((item) => (
+          {(course.learning || "").split(", ").filter(Boolean).map((item) => (
             <div className={"flex gap-2"} key={item}>
               <BadgeCheck className="size-5 text-blue-500" />
               <p className="flex-1">{item}</p>
@@ -123,7 +123,7 @@ function Overview(course: ICourse) {
         </h2>
 
         <div className="mt-2">
-          {course.requirements.split(", ").map((i) => (
+          {(course.requirements || "").split(", ").filter(Boolean).map((i) => (
             <div className="mt-1 flex items-center" key={i}>
               <Dot />
               <p className="flex-1 text-slate-400">{i}</p>

@@ -21,13 +21,14 @@ function CourseCard(course: ICourse) {
             <div className="flex items-center gap-2">
               <div className='relative size-[25px] sm:size-[40px]'>
 								<CustomImage
-									src={course.instructor.picture}
-									alt={course.instructor.fullName}
+									src={course.instructor?.picture || '/ungarov_logo.svg'}
+									alt={course.instructor?.fullName || ''}
+									sizes='(max-width: 639px) 25px, 40px'
 									className='rounded-full'
 								/>
 							</div>
               <p className="text-xs text-muted-foreground sm:text-sm">
-                {course.instructor.fullName}
+                {course.instructor?.fullName || ''}
               </p>
             </div>
 
