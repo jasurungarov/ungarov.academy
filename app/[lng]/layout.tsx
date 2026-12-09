@@ -26,9 +26,8 @@ const spaceGrotesk = SpaceGrotesk({
   variable: "--font-space-grotesk",
 });
 
-export async function generateStaticParams() {
-  return languages.map((lng) => ({ lng }));
-}
+// Render the locale layout per request while investigating session loss.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

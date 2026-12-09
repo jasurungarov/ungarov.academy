@@ -12,8 +12,10 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 async function Layout({ children, params: { lng } }: ChildProps & { params: { lng: string } }) {
   const { userId } = auth();
+  console.log("[auth:layout]", { route: "admin", signedIn: Boolean(userId) });
   if (!userId) redirect(`/${lng}/sign-in`);
   const user = await getRole(userId);
+  console.log("[auth:role]", { route: "admin", found: Boolean(user), allowed: Boolean(user?.isAdmin) });
   if (!user?.isAdmin) redirect(`/${lng}`);
 
 	return (
