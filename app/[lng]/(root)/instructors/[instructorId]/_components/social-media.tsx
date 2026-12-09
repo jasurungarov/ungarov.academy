@@ -1,11 +1,11 @@
 'use client'
 
-import { IUser } from '@/app.types'
+import type { IUser } from '@/app.types'
 import { Button } from '@/components/ui/button'
 import { FaGithub, FaLinkedin, FaYoutube } from 'react-icons/fa'
 import { GiWorld } from 'react-icons/gi'
 
-function SocialMedia({ user }: { user: IUser }) {
+function SocialMedia({ user }: { user: Pick<IUser, 'github' | 'linkedin' | 'youtube' | 'website'> }) {
 	return (
 		<div className='flex gap-2'>
 			<Button

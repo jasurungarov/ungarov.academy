@@ -38,9 +38,9 @@ function FeaturedCourses({ courses }: Props) {
     <div className="mx-auto max-w-6xl px-4 py-12">
       <div className="flex items-center justify-between max-md:flex-col max-md:items-start">
         <div className="flex flex-col space-y-1">
-          <h1 className="font-space-grotesk text-3xl font-bold">
+          <h2 className="font-space-grotesk text-3xl font-bold">
             {t("exploreCourses")}
-          </h1>
+          </h2>
           <p className="text-sm text-muted-foreground">
             {t("exploreCoursesDescription")}
           </p>

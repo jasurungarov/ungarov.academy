@@ -13,6 +13,10 @@ const intlMiddleware = createMiddleware({
 const localePath = /^\/(en|ru|uz|tr|ky)(\/.*)?$/;
 const publicPath = /^(?:\/|\/(?:courses|blogs|instructors|consulting|agency|contacts|reserved|privacy-policy|shopping\/cart)\/?|\/(?:course|blogs|instructors)\/[^/]+\/?|\/(?:sign-in|sign-up)(?:\/.*)?|\/api\/(?:contact|webhook|uploadthing)\/?)$/;
 
+// Keep all existing account, payment and application routes protected.
+// Unknown GET/HEAD page paths must reach Next.js's 404 instead of sign-in.
+const protectedPath = /^\/(?:admin|instructor|profile|dashboard|become-instructor|shopping|api)(?:\/|$)/;
+
 export default clerkMiddleware(async (auth, request) => {
   const match = localePath.exec(request.nextUrl.pathname);
   if (!match) {
@@ -27,7 +31,8 @@ export default clerkMiddleware(async (auth, request) => {
   }
 
   const [, lng, tail = "/"] = match;
-  if (!publicPath.test(tail)) {
+  const isRead = request.method === "GET" || request.method === "HEAD";
+  if (!publicPath.test(tail) && (!isRead || protectedPath.test(tail))) {
     const session = await auth();
     if (!session.userId) {
       if (request.method !== "GET" && request.method !== "HEAD") {

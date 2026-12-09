@@ -25,9 +25,9 @@ function Footer() {
 
           <div className="flex flex-col space-y-3">
             <Separator className="mb-2 dark:bg-gray-500 md:hidden" />
-            <h1 className="font-space-grotesk text-2xl sm:text-3xl">
+            <h2 className="font-space-grotesk text-2xl sm:text-3xl">
               {t("pages")}
-            </h1>
+            </h2>
             <div className="grid grid-cols-1 space-y-3">
               {navLinks.map((item) => (
                 <Link
@@ -42,7 +42,7 @@ function Footer() {
 
           <div className="flex flex-col space-y-3">
             <Separator className="mb-2 dark:bg-gray-500 md:hidden" />
-            <h1 className="font-space-grotesk text-3xl">{t("contacts")}</h1>
+            <h2 className="font-space-grotesk text-3xl">{t("contacts")}</h2>
             <div className="grid grid-cols-1 space-y-3 pt-2">
               <div className="flex items-center space-x-3">
                 <TbBrandTelegram className="size-4 sm:size-5" />

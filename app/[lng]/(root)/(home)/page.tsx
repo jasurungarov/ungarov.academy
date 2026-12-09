@@ -8,6 +8,7 @@ import {
   websiteSchema,
 } from "@/lib/seo";
 import type { Metadata } from "next";
+import { translation } from "@/i18n/server";
 import Categories from "./_components/categories";
 import FeaturedCourses from "./_components/featured-courses";
 import Hero from "./_components/hero";
@@ -28,9 +29,12 @@ async function generateMetadataResolved({
   );
 }
 
-async function Page() {
-  const courses = await getFeaturedCourses();
-  const instructorData = await getPublicInstructors({ pageSize: 4 });
+async function Page({ params }: { params: { lng: string } }) {
+  const [{ t }, courses, instructorData] = await Promise.all([
+    translation(params.lng),
+    getFeaturedCourses(),
+    getPublicInstructors({ pageSize: 4 }),
+  ]);
 
   return (
     <>
@@ -38,7 +42,15 @@ async function Page() {
       <JsonLd data={websiteSchema} />
 
       <LeavesLazy />
-      <Hero />
+      <Hero
+        lng={params.lng}
+        title={t("heroTitle")}
+        titleSpan={t("heroTitleSpan")}
+        description={t("heroDescription")}
+        findCourses={t("findCourses")}
+        blogs={t("blogs")}
+        imageAlt={t("heroImageAlt")}
+      />
       <FeaturedCourses courses={JSON.parse(JSON.stringify(courses))} />
       <Categories />
       <Instructor
@@ -49,7 +61,9 @@ async function Page() {
   );
 }
 
-export default Page;
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Page>[0]>) {
+  return Page(await resolveRouteProps<Parameters<typeof Page>[0]>(props));
+}
 
 export async function generateMetadata(props: AsyncRouteProps<Parameters<typeof generateMetadataResolved>[0]>) {
   return generateMetadataResolved(await resolveRouteProps<Parameters<typeof generateMetadataResolved>[0]>(props));

@@ -1,6 +1,5 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Carousel,
@@ -8,33 +7,39 @@ import {
   CarouselItem,
 } from "@/components/ui/carousel";
 import { companies } from "@/constants";
-import useTranslate from "@/hooks/use-translate";
 import Autoplay from "embla-carousel-autoplay";
 import Image from "next/image";
 import Link from "next/link";
 
-function Hero() {
-  const t = useTranslate();
-  const { lng } = useParams();
+interface Props {
+  lng: string;
+  title: string;
+  titleSpan: string;
+  description: string;
+  findCourses: string;
+  blogs: string;
+  imageAlt: string;
+}
+function Hero({ lng, title, titleSpan, description, findCourses, blogs, imageAlt }: Props) {
 
   return (
     <>
       <div className="mx-auto grid min-h-[75vh] max-w-6xl grid-cols-2 gap-8 px-4 max-md:grid-cols-1 max-md:pt-32">
         <div className="flex flex-col space-y-4 self-center">
           <h1 className="font-space-grotesk text-4xl font-bold sm:text-5xl">
-            {t("heroTitle")}{" "}
-            <span className="text-primary">{t("heroTitleSpan")}</span>
+            {title}{" "}
+            <span className="text-primary">{titleSpan}</span>
           </h1>
-          <p className="text-xs text-muted-foreground sm:text-sm">{t("heroDescription")}</p>
+          <p className="text-xs text-muted-foreground sm:text-sm">{description}</p>
           <div className="flex gap-2 sm:gap-4">
             <Link href={`/${lng}/courses`}>
               <Button variant={"outline"} size={"lg"} rounded={"full"} className="glass font-bold max-sm:h-9 max-sm:px-4 max-sm:text-sm">
-                {t("findCourses")}
+                {findCourses}
               </Button>
             </Link>
             <Link href={`/${lng}/blogs`}>
               <Button size={"lg"} rounded={"full"} className="font-bold max-sm:h-9 max-sm:px-4 max-sm:text-sm">
-                {t("blogs")}
+                {blogs}
               </Button>
             </Link>
           </div>
@@ -42,10 +47,11 @@ function Hero() {
 
         <Image
           src={"/assets/hero.png"}
-          alt="hero"
+          alt={imageAlt}
           width={520}
           height={520}
-          sizes="(max-width: 520px) 100vw, (max-width: 520px) 50vw, 33vw"
+          sizes="(max-width: 767px) 100vw, (max-width: 1152px) 50vw, 520px"
+          priority
           className="h-auto w-full self-end object-cover"      
         />
       </div>

@@ -8,7 +8,7 @@ export async function generateMetadata({
   params: Promise<{ lng: string }>;
 }): Promise<Metadata> {
   const { lng } = await params;
-  return createSeoMetadata(lng, "copyright", "rightsS1Text", "/reserved");
+  return createSeoMetadata(lng, "termsOfService", "rightsS1Text", "/reserved");
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
