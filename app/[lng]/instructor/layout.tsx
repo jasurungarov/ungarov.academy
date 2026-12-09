@@ -1,11 +1,21 @@
+import { auth } from "@clerk/nextjs";
+import { redirect } from "next/navigation";
+import { getRole } from "@/actions/user.action";
 import type { Metadata } from "next";
 import { ChildProps } from "@/types";
 import Navbar from "../../../components/shared/navbar";
 import Sidebar from "../../../components/shared/sidebar";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-function Layout({ children }: ChildProps) {
+async function Layout({ children, params: { lng } }: ChildProps & { params: { lng: string } }) {
+  const { userId } = auth();
+  if (!userId) redirect(`/${lng}/sign-in`);
+  const user = await getRole(userId);
+  if (user?.role !== "instructor") redirect(`/${lng}`);
+
   return (
     <>
       <Navbar />

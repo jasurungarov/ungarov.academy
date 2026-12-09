@@ -5,27 +5,35 @@ import { useEffect, useState } from 'react'
 import { useRefresh } from './use-refresh'
 
 const useUser = () => {
-	const [user, setUser] = useState<IUser | null>(null)
-	const { onOpen } = useRefresh()
-	const { userId } = useAuth()
+  const [user, setUser] = useState<IUser | null>(null)
+  const { onOpen } = useRefresh()
+  const { userId, isLoaded } = useAuth()
 
-	useEffect(() => {
-		const getData = async () => {
-			try {
-				const data = await getUser(userId!)
-				data === 'notFound' && onOpen()
-				setUser(data)
-			} catch (error) {
-				setUser(null)
-			}
-		}
+  useEffect(() => {
+    let active = true
+    setUser(null)
 
-		userId && getData()
-		
-	// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [])
+    if (isLoaded && userId) {
+      getUser(userId)
+        .then(data => {
+          if (!active) return
+          if (data === 'notFound') {
+            onOpen()
+            return
+          }
+          setUser(data)
+        })
+        .catch(() => {
+          if (active) setUser(null)
+        })
+    }
 
-	return { user }
+    return () => {
+      active = false
+    }
+  }, [isLoaded, userId, onOpen])
+
+  return { user }
 }
 
 export default useUser

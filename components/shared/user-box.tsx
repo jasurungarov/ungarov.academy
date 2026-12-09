@@ -5,6 +5,7 @@ import useUser from "@/hooks/use-user";
 import { SignOutButton } from "@clerk/nextjs";
 import { DropdownMenuTrigger } from "@radix-ui/react-dropdown-menu";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { Avatar, AvatarImage } from "../ui/avatar";
 import {
   DropdownMenu,
@@ -15,6 +16,7 @@ import {
 
 function UserBox() {
   const { user } = useUser();
+  const { lng } = useParams<{ lng: string }>();
   const t = useTranslate();
 
   return (
@@ -52,21 +54,21 @@ function UserBox() {
         <DropdownMenuSeparator />
 
         {user?.isAdmin && (
-          <Link href={"/admin"}>
+          <Link href={`/${lng}/admin`} prefetch={false}>
             <DropdownMenuItem className="w-full cursor-pointer text-muted-foreground">
               {t("admin")}
             </DropdownMenuItem>
           </Link>
         )}
         {user?.role === "instructor" && (
-          <Link href={"/instructor"}>
+          <Link href={`/${lng}/instructor`} prefetch={false}>
             <DropdownMenuItem className="w-full cursor-pointer text-muted-foreground">
               {t("instructor")}
             </DropdownMenuItem>
           </Link>
         )}
 
-        <Link href={"/profile"}>
+        <Link href={`/${lng}/profile`} prefetch={false}>
           <DropdownMenuItem className="w-full cursor-pointer text-muted-foreground">
             {t("manageAccount")}
           </DropdownMenuItem>

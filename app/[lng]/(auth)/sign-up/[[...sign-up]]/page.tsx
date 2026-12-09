@@ -14,7 +14,9 @@ export default function Page() {
       appearance={{
         baseTheme: resolvedTheme === "dark" ? dark : undefined,
       }}
+      routing="path"
       path={`/${lng}/sign-up`}
+      signInUrl={`/${lng}/sign-in`}
       afterSignInUrl={`/${lng}/?auth_event=login`}
       afterSignUpUrl={`/${lng}/?auth_event=sign_up`}
     />

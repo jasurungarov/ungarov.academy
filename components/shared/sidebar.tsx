@@ -9,13 +9,14 @@ import {
 import useTranslate from "@/hooks/use-translate";
 import { LogOut } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 
 interface Props {
   page: "admin" | "instructor" | "user";
 }
 function Sidebar({ page }: Props) {
   const pathname = usePathname();
+  const { lng } = useParams<{ lng: string }>();
   const t = useTranslate();
 
   const getNavLinks = () => {
@@ -33,7 +34,7 @@ function Sidebar({ page }: Props) {
       <div className="container mt-6 px-4 max-md:px-2">
         <div className="flex flex-col space-y-3">
           {getNavLinks().map((item) => (
-            <Link key={item.route} href={item.route}>
+            <Link key={item.route} href={`/${lng}${item.route}`} prefetch={false}>
               <Button
                 className="flex w-full justify-start gap-2 max-md:w-fit max-md:justify-center"
                 variant={
@@ -48,7 +49,7 @@ function Sidebar({ page }: Props) {
           <Button
             className="flex w-full justify-start gap-2 max-md:w-fit md:hidden"
             variant={"destructive"}>
-            <Link href={"/"}>
+            <Link href={`/${lng}`}>
               <LogOut className="size-5 text-muted-foreground" />
             </Link>
           </Button>

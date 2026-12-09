@@ -4,6 +4,8 @@ import { ChildProps } from "@/types";
 import Navbar from "./_components/navbar";
 import Sidebar from "./_components/sidebar";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 interface Props extends ChildProps {
