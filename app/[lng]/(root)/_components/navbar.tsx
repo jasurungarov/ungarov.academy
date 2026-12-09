@@ -33,7 +33,7 @@ function Navbar() {
           <div className="hidden items-center gap-3 border-l pl-2 md:flex">
             {navLinks.map((nav) => (
               <Link
-                href={`/${nav.route}`}
+                href={`/${lng}/${nav.route}`}
                 key={nav.route}
                 className={cn(
                   "font-medium transition-all hover:text-green-500 hover:underline",
@@ -56,7 +56,7 @@ function Navbar() {
                 variant={cartsLength() ? "secondary" : "ghost"}
                 asChild
                 className="relative">
-                <Link href={"/shopping/cart"} aria-label='shopping-cart'>
+                <Link href={`/${lng}/shopping/cart`} aria-label='shopping-cart'>
                   <ShoppingCart size={20}/>
                   {cartsLength() ? (
                     <div className="absolute -right-2 -top-2 flex size-4 items-center justify-center rounded-full bg-destructive">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { IUser } from "@/app.types";
 import InstructorCard from "@/components/cards/instructor.card";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ interface Props {
 }
 function Instructor({ instructors }: Props) {
   const t = useTranslate();
+  const { lng } = useParams();
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -28,7 +30,7 @@ function Instructor({ instructors }: Props) {
           variant={"secondary"}
           asChild
           className="shrink-0 self-end max-sm:h-8 max-sm:px-3 max-sm:text-xs">
-          <Link href={"/instructors"}>
+          <Link href={`/${lng}/instructors`}>
             <span>{t("viewAll")}</span>
             <MoveUpRight className="ml-2 size-5 max-sm:ml-1 max-sm:size-4" />
           </Link>
@@ -44,7 +46,7 @@ function Instructor({ instructors }: Props) {
       <div className="mt-6 text-center text-xs sm:text-sm">
         {t("becomeInstructor1")}{" "}
         <Link
-          href={"/become-instructor"}
+          href={`/${lng}/become-instructor`}
           className="text-green-400 underline hover:text-green-600">
           {t("becomeInstructor2")}
         </Link>

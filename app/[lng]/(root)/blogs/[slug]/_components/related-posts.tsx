@@ -1,5 +1,6 @@
 "use client";
 
+import { blogPath } from "@/lib/seo-paths";
 import { IBlogDB } from '@/app.types'
 import useTranslate from '@/hooks/use-translate'
 import { format } from "date-fns";
@@ -25,7 +26,7 @@ function RelatedPosts({ blogs }: Props) {
         {blogs.map((blog) => (
           <Link
             key={blog.slug}
-            href={`/blogs/${blog.slug}`}
+            href={blogPath(blog.slug)}
             className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/25">
             <div className="relative aspect-[16/10] overflow-hidden">
               <Image

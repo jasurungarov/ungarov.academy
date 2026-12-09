@@ -1,3 +1,4 @@
+import { blogPath } from "@/lib/seo-paths";
 import { IBlogDB } from "@/app.types";
 import { blogCategory } from '@/constants'
 import useTranslate from '@/hooks/use-translate'
@@ -17,7 +18,7 @@ function BlogCard({ blog }: BlogCardProps) {
 
   return (
     <Link
-      href={`/blogs/${blog.slug}`}
+      href={blogPath(blog.slug)}
       className="group flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] shadow-[0_0_20px_1px_hsl(var(--secondary)/0.35)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-secondary/40 hover:shadow-[0_0_45px_12px_hsl(var(--secondary)/0.35)]">
       <div className="relative aspect-[16/10] overflow-hidden rounded-t-2xl">
         <Image

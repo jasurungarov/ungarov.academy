@@ -1,5 +1,6 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Carousel,
@@ -14,6 +15,7 @@ import Link from "next/link";
 
 function Hero() {
   const t = useTranslate();
+  const { lng } = useParams();
 
   return (
     <>
@@ -25,12 +27,12 @@ function Hero() {
           </h1>
           <p className="text-xs text-muted-foreground sm:text-sm">{t("heroDescription")}</p>
           <div className="flex gap-2 sm:gap-4">
-            <Link href={"/courses"}>
+            <Link href={`/${lng}/courses`}>
               <Button variant={"outline"} size={"lg"} rounded={"full"} className="glass font-bold max-sm:h-9 max-sm:px-4 max-sm:text-sm">
                 {t("findCourses")}
               </Button>
             </Link>
-            <Link href={"/blogs"}>
+            <Link href={`/${lng}/blogs`}>
               <Button size={"lg"} rounded={"full"} className="font-bold max-sm:h-9 max-sm:px-4 max-sm:text-sm">
                 {t("blogs")}
               </Button>
