@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowUpRight, ShieldCheck, Layers3, Code2, Monitor, ShoppingCart, Smartphone, Workflow, FileText, Rocket, Gift, Play } from "lucide-react";
+import { ArrowUpRight, ShieldCheck, Layers3, Code2, Monitor, ShoppingCart, Smartphone, Workflow, FileText, Rocket, Gift, Play, Handshake } from "lucide-react";
 import JsonLd from "@/components/shared/json-ld";
 import { createSeoMetadata, breadcrumbSchema, ORGANIZATION_ID, SITE_URL } from "@/lib/seo";
 import { translation } from "@/i18n/server";
@@ -32,6 +32,16 @@ type BrandProps = { academyRole: string; agencyRole: string };
 function BrandPair({ academyRole, agencyRole }: BrandProps) {
   return (
     <div className={styles.brandScene}>
+      {/* The original full logo has a navy background. Make its dark pixels
+          transparent while preserving the original mint and white artwork. */}
+      <svg className={styles.logoFilter} width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="agency-bytwise-logo-alpha" colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
+            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 1.12 0 0 -0.08" result="logoAlpha" />
+            <feComposite in="logoAlpha" in2="SourceGraphic" operator="in" />
+          </filter>
+        </defs>
+      </svg>
       <div className={styles.pedestal} aria-hidden="true" />
       <div className={styles.brandTiles}>
         <div className={styles.brandTile + " " + styles.academyTile}>
@@ -43,11 +53,11 @@ function BrandPair({ academyRole, agencyRole }: BrandProps) {
         </div>
         <div className={styles.brandTile + " " + styles.bytwiseTile}>
           <div className={styles.tileContent}>
-            <Image src="/brand/bytwise-full.png" alt="Bytwise Agency" width={480} height={480} sizes="(max-width: 639px) 43vw, (max-width: 1023px) 240px, 260px" className={styles.bytwiseWordmark} priority />
+            <Image src="/brand/bytwise-full.png" alt="Bytwise Agency" width={480} height={480} sizes="(max-width: 639px) 43vw, (max-width: 1023px) 240px, 260px" className={styles.bytwiseWordmark} style={{ filter: "url(#agency-bytwise-logo-alpha)" }} priority />
             <span className={styles.brandRole}>{agencyRole}</span>
           </div>
         </div>
-        <span className={styles.brandJoin} aria-hidden="true">×</span>
+        <span className={styles.brandJoin} aria-hidden="true"><Handshake strokeWidth={2.2} /></span>
       </div>
     </div>
   );
@@ -87,7 +97,7 @@ export default async function AgencyPage({ params }: Props) {
       <section className={styles.hero} aria-labelledby="agency-heading">
         <div className={styles.container + " " + styles.heroInner}>
           <div className={styles.heroCopy}>
-            <p className={styles.heroEyebrow}>UNGAROV ACADEMY <span aria-hidden="true">×</span> BYTWISE AGENCY</p>
+            <p className={styles.heroEyebrow}>UNGAROV ACADEMY <Handshake size={17} strokeWidth={2} aria-hidden="true" /> BYTWISE AGENCY</p>
             <h1 id="agency-heading" className={styles.heroTitle}>
               {copy.hero} <span>{copy.accent}</span>
             </h1>
@@ -143,7 +153,7 @@ export default async function AgencyPage({ params }: Props) {
               <FileText size={25} aria-hidden="true" />
               <div>
                 <p className={styles.agreementTitle}>{copy.agreement}</p>
-                <p className={styles.agreementNote}>{copy.agreementNote}</p>
+                <p className={styles.agreementNote}><span>{copy.agreementNote[0]}</span><Handshake size={17} strokeWidth={2} aria-hidden="true" /><span>{copy.agreementNote[1]}</span></p>
               </div>
             </div>
           </div>
@@ -226,7 +236,7 @@ export default async function AgencyPage({ params }: Props) {
 
         <section className={styles.finalCta} aria-labelledby="final-agency-heading">
           <div className={styles.finalCopy}>
-            <p className={styles.finalEyebrow}>UNGAROV ACADEMY × BYTWISE AGENCY</p>
+            <p className={styles.finalEyebrow}>UNGAROV ACADEMY <Handshake size={17} strokeWidth={2} aria-hidden="true" /> BYTWISE AGENCY</p>
             <h2 id="final-agency-heading">{copy.ctaTitle}</h2>
             <p>{copy.ctaText}</p>
           </div>
@@ -235,7 +245,7 @@ export default async function AgencyPage({ params }: Props) {
             <a href={contact} className={styles.primaryLight}>{copy.discuss}<ArrowUpRight size={17} aria-hidden="true" /></a>
           </div>
         </section>
-        <p className={styles.closing}>{copy.closing}</p>
+        <p className={styles.closing}><span className={styles.closingBrands}>Ungarov Academy <Handshake size={17} strokeWidth={2} aria-hidden="true" /> Bytwise Agency</span><span>{copy.closing}</span></p>
       </div>
     </div>
   );

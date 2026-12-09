@@ -20,7 +20,10 @@ const copy = {
     "partnerText": "Ungarov Academy va Bytwise Agency o‘rtasida hamkorlik shartnomasi asosida raqamli texnologiyalar va dasturiy yechimlar yo‘nalishida hamkorlik yo‘lga qo‘yilgan.",
     "partnerMore": "Akademiya ta’limga, agentlik esa bizneslar uchun texnologik mahsulotlar yaratishga ixtisoslashgan. Ushbu hamkorlik bilim va amaliy texnologiyalarni birlashtiradi.",
     "agreement": "Hamkorlik shartnomasi",
-    "agreementNote": "Ta’lim × Texnologiya",
+    "agreementNote": [
+      "Ta’lim",
+      "Texnologiya"
+    ],
     "aboutTitle": "Bytwise Agency haqida",
     "aboutText": "Bytwise Agency — O‘zbekiston va Qirg‘izistondagi bizneslar uchun raqamli mahsulotlar, veb-platformalar va avtomatlashtirish yechimlarini ishlab chiqishga yo‘naltirilgan IT agentlik.",
     "aboutLink": "Agentlik bilan tanishish",
@@ -95,7 +98,7 @@ const copy = {
     "ctaTitle": "Loyihangizni birgalikda hayotga tatbiq etamiz.",
     "ctaText": "G‘oyangizni Bytwise Agency bilan muhokama qiling va biznesingiz uchun mos raqamli yechimni tanlang.",
     "discuss": "Loyihani muhokama qilish",
-    "closing": "Ungarov Academy × Bytwise Agency — ta’lim va texnologiyalar orqali yangi imkoniyatlar.",
+    "closing": "— ta’lim va texnologiyalar orqali yangi imkoniyatlar.",
     "fallback": "",
     "heroTrustDescriptions": [
       "Shartnoma asosidagi strategik sheriklik.",
@@ -124,7 +127,10 @@ const copy = {
     "partnerText": "Ungarov Academy and Bytwise Agency collaborate under a partnership agreement in digital technology and software solutions.",
     "partnerMore": "The Academy focuses on education, while the Agency develops technology products for businesses. Together, they connect knowledge with practical technology.",
     "agreement": "Partnership agreement",
-    "agreementNote": "Education × Technology",
+    "agreementNote": [
+      "Education",
+      "Technology"
+    ],
     "aboutTitle": "About Bytwise Agency",
     "aboutText": "Bytwise Agency develops digital products, web platforms and automation solutions for businesses in Uzbekistan and Kyrgyzstan.",
     "aboutLink": "Meet the agency",
@@ -199,7 +205,7 @@ const copy = {
     "ctaTitle": "Let’s bring your project to life.",
     "ctaText": "Discuss your idea with Bytwise Agency and choose a digital solution for your business.",
     "discuss": "Discuss your project",
-    "closing": "Ungarov Academy × Bytwise Agency — new opportunities through education and technology.",
+    "closing": "— new opportunities through education and technology.",
     "fallback": "",
     "heroTrustDescriptions": [
       "Strategic collaboration under a partnership agreement.",
@@ -228,7 +234,10 @@ const copy = {
     "partnerText": "Ungarov Academy и Bytwise Agency сотрудничают в сфере цифровых технологий и программных решений на основании соглашения о партнёрстве.",
     "partnerMore": "Академия специализируется на образовании, агентство — на технологических продуктах для бизнеса. Сотрудничество объединяет знания и практические технологии.",
     "agreement": "Соглашение о партнёрстве",
-    "agreementNote": "Образование × Технологии",
+    "agreementNote": [
+      "Образование",
+      "Технологии"
+    ],
     "aboutTitle": "О Bytwise Agency",
     "aboutText": "Bytwise Agency — IT-агентство, ориентированное на создание цифровых продуктов, веб-платформ и решений автоматизации для бизнеса в Узбекистане и Кыргызстане.",
     "aboutLink": "Познакомиться с агентством",
@@ -303,7 +312,7 @@ const copy = {
     "ctaTitle": "Воплотим ваш проект в жизнь.",
     "ctaText": "Обсудите идею с Bytwise Agency и выберите цифровое решение для бизнеса.",
     "discuss": "Обсудить проект",
-    "closing": "Ungarov Academy × Bytwise Agency — новые возможности через образование и технологии.",
+    "closing": "— новые возможности через образование и технологии.",
     "fallback": "",
     "heroTrustDescriptions": [
       "Стратегическое сотрудничество на основании соглашения.",
@@ -332,7 +341,10 @@ const copy = {
     "partnerText": "Ungarov Academy жана Bytwise Agency өнөктөштүк келишиминин негизинде санариптик технологиялар жана программалык чечимдер багытында кызматташат.",
     "partnerMore": "Академия билим берүүгө, агенттик бизнес үчүн технологиялык продуктуларды түзүүгө адистешкен. Бул өнөктөштүк билимди практикалык технологиялар менен бириктирет.",
     "agreement": "Өнөктөштүк келишими",
-    "agreementNote": "Билим берүү × Технология",
+    "agreementNote": [
+      "Билим берүү",
+      "Технология"
+    ],
     "aboutTitle": "Bytwise Agency жөнүндө",
     "aboutText": "Bytwise Agency — Кыргызстан жана Өзбекстандагы бизнес үчүн санариптик продуктуларды, веб-платформаларды жана автоматташтыруу чечимдерин иштеп чыгууга багытталган IT агенттик.",
     "aboutLink": "Агенттик менен таанышуу",
@@ -407,7 +419,7 @@ const copy = {
     "ctaTitle": "Долбооруңузду бирге ишке ашыралы.",
     "ctaText": "Идеяңызды Bytwise Agency менен талкуулап, бизнесиңизге ылайыктуу санариптик чечимди тандаңыз.",
     "discuss": "Долбоорду талкуулоо",
-    "closing": "Ungarov Academy × Bytwise Agency — билим жана технология аркылуу жаңы мүмкүнчүлүктөр.",
+    "closing": "— билим жана технология аркылуу жаңы мүмкүнчүлүктөр.",
     "fallback": "",
     "heroTrustDescriptions": [
       "Келишимдин негизиндеги стратегиялык өнөктөштүк.",
@@ -436,7 +448,10 @@ const copy = {
     "partnerText": "Ungarov Academy ve Bytwise Agency, iş birliği sözleşmesi kapsamında dijital teknoloji ve yazılım çözümleri alanında birlikte çalışmaktadır.",
     "partnerMore": "Akademi eğitime, ajans ise işletmeler için teknolojik ürün geliştirmeye odaklanır. Bu iş birliği bilgi ile uygulamalı teknolojiyi bir araya getirir.",
     "agreement": "İş birliği sözleşmesi",
-    "agreementNote": "Eğitim × Teknoloji",
+    "agreementNote": [
+      "Eğitim",
+      "Teknoloji"
+    ],
     "aboutTitle": "Bytwise Agency hakkında",
     "aboutText": "Bytwise Agency, Özbekistan ve Kırgızistan’daki işletmeler için dijital ürünler, web platformları ve otomasyon çözümleri geliştirmeye odaklanan bir BT ajansıdır.",
     "aboutLink": "Ajansı tanıyın",
@@ -511,7 +526,7 @@ const copy = {
     "ctaTitle": "Projenizi birlikte hayata geçirelim.",
     "ctaText": "Fikrinizi Bytwise Agency ile görüşün ve işletmenize uygun dijital çözümü seçin.",
     "discuss": "Projenizi görüşün",
-    "closing": "Ungarov Academy × Bytwise Agency — eğitim ve teknolojiyle yeni fırsatlar.",
+    "closing": "— eğitim ve teknolojiyle yeni fırsatlar.",
     "fallback": "Bytwise Agency’nin Türkçe sürümü henüz yok; bağlantılar İngilizce sayfaları açar.",
     "heroTrustDescriptions": [
       "Sözleşmeye dayalı stratejik iş birliği.",

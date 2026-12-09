@@ -1,6 +1,6 @@
 # Agency partnership page
 
-Selected design: final approved emerald/purple 3D partnership mockup. Hero inherits the Academy's existing light/dark background (no separate backdrop). The 3D plaques and gold pedestal are CSS, using the Academy SVG and byte-identical original Bytwise full-logo PNG from its repository. All hero text, buttons, offer and translated trust descriptions are real HTML; the 15% offer links to the detailed section.
+Selected design: final approved emerald/purple 3D partnership mockup. Hero inherits the Academy's existing light/dark background (no separate backdrop). The 3D plaques and gold pedestal are CSS, using the Academy SVG and byte-identical original Bytwise full-logo PNG from its repository. All hero text, buttons, offer and translated trust descriptions are real HTML; the 15% offer links to the detailed section. The approved refinement replaces all partnership multiplication glyphs with Handshake icons, removes the navy square around the full Bytwise logo through a scoped SVG alpha filter, and gives agreement, service, offer and CTA cards rounded individual borders without changing the page theme.
 
 - Five locale pages, canonical, hreflang, sitemap, WebPage and BreadcrumbList. Existing consulting placeholder remains noindex.
 - Current Bytwise service catalog is the authoritative source; Academy describes broad service areas and links to the catalog.
