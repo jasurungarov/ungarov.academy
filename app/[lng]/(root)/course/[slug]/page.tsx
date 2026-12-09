@@ -189,8 +189,12 @@ async function Page({ params: { lng, slug } }: Props) {
   );
 }
 
-export default Page;
+
 
 export async function generateMetadata(props: AsyncRouteProps<Parameters<typeof generateMetadataResolved>[0]>) {
   return generateMetadataResolved(await resolveRouteProps<Parameters<typeof generateMetadataResolved>[0]>(props));
+}
+
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Page>[0]>) {
+  return Page(await resolveRouteProps<Parameters<typeof Page>[0]>(props));
 }

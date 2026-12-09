@@ -1,3 +1,4 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { getCustomerCards, getPaymentIntents } from '@/actions/customer.action'
 import { IPayment } from '@/app.types'
 import Header from '@/components/shared/header'
@@ -12,13 +13,13 @@ import {
 } from '@/components/ui/table'
 import { translation } from '@/i18n/server'
 import { LngParams } from '@/types'
-import { auth } from '@clerk/nextjs'
+import { auth } from '@clerk/nextjs/server'
 import { format } from 'date-fns'
 import CreditCard from './_components/credit.card'
 import AddPaymentMethod from './_components/add-payment-method'
 
 async function Page({ params }: LngParams) {
-	const { userId } = auth()
+	const { userId } = await auth()
 	const { t } = await translation(params.lng)
 
 	const cards = await getCustomerCards(userId!)
@@ -95,4 +96,6 @@ async function Page({ params }: LngParams) {
 	)
 }
 
-export default Page
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Page>[0]>) {
+  return Page(await resolveRouteProps<Parameters<typeof Page>[0]>(props));
+}

@@ -1,13 +1,13 @@
 import { getUserById } from "@/actions/user.action";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import Header from "../../../../components/shared/header";
 import Account from "./_components/account";
 import Profile from "./_components/profile";
 
 async function Page() {
-  const { userId } = auth();
+  const { userId } = await auth();
   const userJSON = await getUserById(userId!);
   const user = JSON.parse(JSON.stringify(userJSON));
 

@@ -1,14 +1,15 @@
+import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { getWishlist } from '@/actions/course.action'
 import CourseCard from '@/components/cards/course.card'
 import Header from '@/components/shared/header'
 import NoResult from '@/components/shared/no-result'
 import { translation } from '@/i18n/server'
 import { LngParams } from '@/types'
-import { auth } from '@clerk/nextjs'
+import { auth } from '@clerk/nextjs/server'
 import React from 'react'
 
 async function Page({ params }: LngParams) {
-	const { userId } = auth()
+	const { userId } = await auth()
 	const { t } = await translation(params.lng)
 	const courses = await getWishlist(userId!)
 
@@ -33,4 +34,6 @@ async function Page({ params }: LngParams) {
 	)
 }
 
-export default Page
+export default async function Route(props: AsyncRouteProps<Parameters<typeof Page>[0]>) {
+  return Page(await resolveRouteProps<Parameters<typeof Page>[0]>(props));
+}
