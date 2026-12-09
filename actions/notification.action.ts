@@ -1,5 +1,6 @@
 'use server'
 
+import { requireAdmin } from "@/lib/authorization"
 import Notification from '@/database/notification.model'
 import { connectToDatabase } from '@/lib/mongoose'
 import { revalidatePath } from 'next/cache'
@@ -7,6 +8,7 @@ import { auth } from '@clerk/nextjs/server'
 
 export const sendNotification = async (clerkId: string, message: string) => {
 	try {
+		await requireAdmin()
 		await connectToDatabase()
 		await Notification.create({ user: clerkId, message })
 	} catch (error) {

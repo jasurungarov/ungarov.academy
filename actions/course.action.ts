@@ -3,6 +3,8 @@
 import { requireActor, requireAdmin, requireInstructor, requireCourseManager, requireCourseAccess, allowedFields } from "@/lib/authorization";
 
 import { ICourse, ILesson } from "@/app.types";
+import stripe from "@/lib/stripe";
+import Notification from "@/database/notification.model";
 import Course from "@/database/course.model";
 import Lesson from "@/database/lesson.model";
 import Purchase from "@/database/purchase.model";
@@ -273,32 +275,35 @@ export const getAllCourses = async (params: GetAllCoursesParams) => {
   }
 };
 
-export const purchaseCourse = async (course: string, clerkId: string) => {
+export const purchaseCourse = async (course: string, clerkId: string, paymentIntentId: string) => {
+  const actor = await requireActor(clerkId);
+  if (typeof course !== "string" || !/^[a-f0-9]{24}$/i.test(course) || typeof paymentIntentId !== "string") throw new Error("Invalid purchase");
+  const courseId = course.toLowerCase();
+  const intent = await stripe.paymentIntents.retrieve(paymentIntentId);
+  const customerId = typeof intent.customer === "string" ? intent.customer : intent.customer?.id;
+  if (!actor.customerId || customerId !== actor.customerId || intent.status !== "succeeded" ||
+      intent.currency !== "usd" || intent.amount_received < intent.amount || intent.metadata.orderVersion !== "2" ||
+      !intent.metadata.courseIds?.split(",").includes(courseId)) throw new Error("Payment not verified");
+
+  const session = await Course.db.startSession();
   try {
-    await connectToDatabase();
-    await requireActor(clerkId);
-    const user = await User.findOne({ clerkId });
-    const checkCourse = await Course.findById(course)
-      .select("purchases")
-      .populate({
-        path: "purchases",
-        model: Purchase,
-        match: { user: user._id },
-      });
-
-    if (checkCourse.purchases.length > 0)
-      return JSON.parse(JSON.stringify({ status: 200 }));
-
-    const purchase = await Purchase.create({ user: user._id, course });
-
-    await Course.findByIdAndUpdate(course, {
-      $push: { purchases: purchase._id },
+    await session.withTransaction(async () => {
+      const item = await Course.findById(courseId).select("instructor").session(session);
+      if (!item) throw new Error("Course not found");
+      const existing = await Purchase.findOne({ user: actor._id, course: courseId }).session(session);
+      if (existing) return;
+      const [purchase] = await Purchase.create([{ user: actor._id, course: courseId }], { session });
+      await Course.findByIdAndUpdate(courseId, { $addToSet: { purchases: purchase._id } }, { session });
+      const instructor = await User.findById(item.instructor).select("clerkId").session(session);
+      await Notification.create([
+        { user: actor.clerkId, message: "messageCoursePurchased" },
+        ...(instructor ? [{ user: instructor.clerkId, message: "messageCourseSold" }] : []),
+      ], { session });
     });
-
-    return JSON.parse(JSON.stringify({ status: 200 }));
-  } catch (error) {
-    throw new Error("Something went wrong while purchasing course!");
+  } finally {
+    await session.endSession();
   }
+  return { status: 200 };
 };
 
 export const getDashboardCourse = async (clerkId: string, courseId: string) => {
