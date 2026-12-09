@@ -83,10 +83,12 @@ export const detachPaymentMethod = async (
 export const getCustomerCards = async (clerkId: string) => {
 	try {
 		await connectToDatabase()
-		const customer = await getCustomer(clerkId)
+		const actor = await requireActor(clerkId)
+		// A read-only dashboard must not create Stripe customers.
+		if (!actor.customerId) return []
 
 		const paymentMethods = await stripe.paymentMethods.list({
-			customer: customer.id,
+			customer: actor.customerId,
 			type: 'card',
 			limit: 10,
 		})

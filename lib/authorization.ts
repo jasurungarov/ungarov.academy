@@ -1,7 +1,7 @@
 import "server-only";
 import { auth } from "@clerk/nextjs/server";
 import { connectToDatabase } from "@/lib/mongoose";
-import User from "@/database/user.model";
+import { ensureCurrentProfile } from "@/lib/account-profile";
 import Course from "@/database/course.model";
 import Blog from "@/database/blog.model";
 import Section from "@/database/section.model";
@@ -12,8 +12,7 @@ export async function requireActor(expectedClerkId?: string) {
   const { userId } = await auth();
   if (!userId) throw new Error("Unauthorized");
   if (expectedClerkId !== undefined && expectedClerkId !== userId) throw new Error("Forbidden");
-  await connectToDatabase();
-  const actor = await User.findOne({ clerkId: userId }).select("clerkId role isAdmin customerId email fullName");
+  const actor = await ensureCurrentProfile(userId);
   if (!actor) throw new Error("Account profile not found");
   return actor;
 }

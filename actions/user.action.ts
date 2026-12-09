@@ -9,7 +9,8 @@ import { revalidatePath } from 'next/cache'
 import Review from '@/database/review.model'
 import Course from '@/database/course.model'
 import { cache } from 'react'
-import { auth, currentUser } from '@clerk/nextjs/server'
+import { auth } from '@clerk/nextjs/server'
+import { ensureCurrentProfile } from '@/lib/account-profile'
 import Notification from '@/database/notification.model'
 
 
@@ -202,37 +203,21 @@ export const getUserById = cache (async (clerkId: string) => {
 export const getUser = async (clerkId: string) => {
   try {
     const { userId } = await auth()
-    if (!userId || userId !== clerkId) {
-      console.warn('[auth:profile]', { signedIn: Boolean(userId), sessionMatches: false })
-      return null
-    }
-
-    await connectToDatabase()
-    const user = await User.findOne({ clerkId: userId }).select(
-      'fullName picture clerkId email role isAdmin'
-    )
-
-    if (!user) {
-      const clerkUser = await currentUser()
-      const primaryEmail = clerkUser?.emailAddresses.find(
-        address => address.id === clerkUser.primaryEmailAddressId
-      )
-      const emailMatch = primaryEmail?.emailAddress
-        ? await User.exists({ email: primaryEmail.emailAddress }).collation({ locale: 'en', strength: 2 })
-        : null
-
-      console.warn('[auth:profile]', {
-        signedIn: true,
-        database: User.db.name,
-        profileFound: false,
-        clerkProfileFound: Boolean(clerkUser),
-        sameEmailDifferentClerkId: Boolean(emailMatch),
-      })
-      return 'notFound'
-    }
+    if (!userId || userId !== clerkId) return null
+    const user = await ensureCurrentProfile(userId)
+    if (!user) return 'notFound'
 
     console.info('[auth:profile]', { signedIn: true, database: User.db.name, profileFound: true })
-    return JSON.parse(JSON.stringify(user))
+    // Do not serialize the Stripe customer ID or any other private model fields.
+    return JSON.parse(JSON.stringify({
+      _id: user._id,
+      clerkId: user.clerkId,
+      fullName: user.fullName,
+      picture: user.picture,
+      email: user.email,
+      role: user.role,
+      isAdmin: user.isAdmin,
+    }))
   } catch (error) {
     console.error('[auth:profile] lookup failed', { type: error instanceof Error ? error.name : 'unknown' })
     throw new Error('Error fetching user. Please try again.')
