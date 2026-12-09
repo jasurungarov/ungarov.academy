@@ -4,7 +4,9 @@ import {
   getFeaturedCourses,
   getIsPurchase,
 } from "@/actions/course.action";
-import { ICourse } from "@/app.types";
+import { ICourse, IReview, ISection } from "@/app.types";
+import { getCoursesSections } from "@/actions/section.action";
+import { getCourseReviews } from "@/actions/review.action";
 import CourseCard from "@/components/cards/course.card";
 import JsonLd from "@/components/shared/json-ld";
 import TopBar from "@/components/shared/top-bar";
@@ -21,6 +23,8 @@ import { translation } from "@/i18n/server";
 import { connectToDatabase } from "@/lib/mongoose";
 import {
   cleanSeoText,
+  breadcrumbSchema,
+  seoImageUrl,
   createDynamicSeoMetadata,
   getCourseSeoLocale,
   ORGANIZATION_ID,
@@ -97,13 +101,14 @@ async function Page({ params: { lng, slug } }: Props) {
     notFound();
   }
 
-  const { t } = await translation(lng);
-  const { userId } = await auth();
+  const [{ t }, { userId }] = await Promise.all([translation(lng), auth()]);
 
-  const [courseJSON, coursesJSON, isPurchase] = await Promise.all([
+  const [courseJSON, coursesJSON, isPurchase, sections, reviews] = await Promise.all([
     getDetailedCourse(courseId),
     getFeaturedCourses(),
     userId ? getIsPurchase(userId, courseId) : Promise.resolve(false),
+    getCoursesSections(courseId).catch((error) => { console.error("Public curriculum unavailable", error); return []; }) as Promise<ISection[]>,
+    getCourseReviews(courseId, 6).catch((error) => { console.error("Public course reviews unavailable", error); return []; }) as Promise<IReview[]>,
   ]);
 
   if (!courseJSON) {
@@ -129,7 +134,7 @@ async function Page({ params: { lng, slug } }: Props) {
     inLanguage: courseLocale,
 
     ...(course.previewImage && {
-      image: course.previewImage,
+      image: seoImageUrl(course.previewImage),
     }),
 
     provider: {
@@ -146,15 +151,24 @@ async function Page({ params: { lng, slug } }: Props) {
 
   return (
     <>
-      {lng === courseLocale && <JsonLd data={courseSchema} />}
+      {lng === courseLocale && (
+        <>
+          <JsonLd data={courseSchema} />
+          <JsonLd data={breadcrumbSchema([
+            { name: t("home"), url: `${SITE_URL}/${lng}` },
+            { name: t("allCourses"), url: `${SITE_URL}/${lng}/courses` },
+            { name: course.title, url: courseUrl },
+          ])} />
+        </>
+      )}
 
-      <TopBar label="allCourses" extra={course.title} />
+      <TopBar label="allCourses" extra={course.title} parentHref={`/${lng}/courses`} />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-3 gap-4 pt-12">
           <div className="col-span-2 max-lg:col-span-3">
             <Hero {...course} />
-            <Overview {...course} />
+            <Overview course={course} sections={sections} reviews={reviews} />
           </div>
 
           <div className="col-span-1 max-lg:col-span-3">

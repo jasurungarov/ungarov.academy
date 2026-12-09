@@ -75,7 +75,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import useTranslate from "@/hooks/use-translate";
 import { trackCourseEvent } from "@/lib/analytics";
 import { formatLessonTime } from "@/lib/utils";
-import Player from "@vimeo/player";
+import type Player from "@vimeo/player";
 import { format } from "date-fns";
 import { Clock3, PauseCircle, Play, PlayCircle } from "lucide-react";
 import Image from "next/image";
@@ -112,29 +112,23 @@ function Hero(course: ICourse) {
   useEffect(() => {
     if (!open || !videoFrame) return;
 
-    try {
-      const player = new Player(videoFrame);
-
-      let tracked = false;
-
-      const onPlaying = () => {
-        if (tracked) return;
-
-        tracked = trackCourseEvent("demo_video_play", {
-          _id: course._id,
-          title: course.title,
-          language: course.language,
-        });
-      };
-
+    let active = true;
+    let player: Player | undefined;
+    let tracked = false;
+    const onPlaying = () => {
+      if (!tracked) tracked = trackCourseEvent("demo_video_play", {
+        _id: course._id, title: course.title, language: course.language,
+      });
+    };
+    import("@vimeo/player").then(({ default: VimeoPlayer }) => {
+      if (!active) return;
+      player = new VimeoPlayer(videoFrame);
       player.on("playing", onPlaying);
-
-      return () => {
-        player.off("playing", onPlaying);
-      };
-    } catch {
-      // Analytics must not interrupt video playback.
-    }
+    }).catch(() => { /* analytics must not interrupt playback */ });
+    return () => {
+      active = false;
+      player?.off("playing", onPlaying);
+    };
   }, [open, videoFrame, course._id, course.title, course.language]);
 
   const onHandler = async () => {
@@ -169,12 +163,12 @@ function Hero(course: ICourse) {
           <Image
             width={50}
             height={50}
-            alt={course.instructor.fullName}
-            src={course.instructor.picture}
+            alt={course.instructor?.fullName || ""}
+            src={course.instructor?.picture || "/ungarov_logo.svg"}
             className="rounded-full"
           />
           <p className="font-space-grotesk font-bold">
-            {course.instructor.fullName}
+            {course.instructor?.fullName}
           </p>
         </div>
 
@@ -202,7 +196,9 @@ function Hero(course: ICourse) {
       <div className="relative h-96 w-full">
         <CustomImage
           src={course.previewImage}
-          alt="course"
+          alt={course.title}
+          sizes="(max-width: 1023px) 100vw, 760px"
+          priority
           className="mt-4 rounded-md "
         />
         {loading && <FillLoading />}
@@ -237,9 +233,9 @@ function Hero(course: ICourse) {
           />
 
           <div className="p-4 md:p-6">
-            <h1 className="font-space-grotesk text-2xl font-bold">
+            <h2 className="font-space-grotesk text-2xl font-bold">
               {t("Demo")}
-            </h1>
+            </h2>
 
             <div className="mt-3 flex flex-col">
               {lessons.map((item) => (

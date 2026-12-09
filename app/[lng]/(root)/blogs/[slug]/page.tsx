@@ -8,6 +8,8 @@ import JsonLd from "@/components/shared/json-ld";
 import { translation } from "@/i18n/server";
 import {
   cleanSeoText,
+  breadcrumbSchema,
+  seoImageUrl,
   createDynamicSeoMetadata,
   ORGANIZATION_ID,
   SITE_URL,
@@ -43,10 +45,12 @@ async function generateMetadataResolved({ params }: Props): Promise<Metadata> {
     locale: "uz",
     title: blog.title,
     description: blog.description,
-    path: `/blogs/${encodeURIComponent(params.slug)}`,
+    path: `/blogs/${encodeURIComponent(blog.slug)}`,
     image: blog.coverImage,
     keywords: blog.tag,
     type: "article",
+    publishedTime: blog.createdAt ? new Date(blog.createdAt).toISOString() : undefined,
+    modifiedTime: blog.updatedAt ? new Date(blog.updatedAt).toISOString() : undefined,
   });
 }
 
@@ -65,9 +69,10 @@ async function Page({ params }: Props) {
 
     headline: blog.title,
     description: cleanSeoText(blog.description),
-    image: blog.coverImage,
+    image: seoImageUrl(blog.coverImage),
     url: blogUrl,
     datePublished: blog.createdAt,
+    dateModified: blog.updatedAt,
 
     mainEntityOfPage: {
       "@type": "WebPage",
@@ -86,14 +91,23 @@ async function Page({ params }: Props) {
     },
   };
 
-  const relatedJSON = await getRelatedBlogs(blog._id, blog.category);
+  const [relatedJSON, { t }] = await Promise.all([getRelatedBlogs(blog._id, blog.category), translation(params.lng)]);
   const related = JSON.parse(JSON.stringify(relatedJSON));
 
   incrementBlogViews(blog._id);
 
   return (
     <div className="pt-[12vh]">
-      {params.lng === "uz" && <JsonLd data={blogSchema} />}
+      {params.lng === "uz" && (
+        <>
+          <JsonLd data={blogSchema} />
+          <JsonLd data={breadcrumbSchema([
+            { name: t("home"), url: `${SITE_URL}/uz` },
+            { name: t("blogs"), url: `${SITE_URL}/uz/blogs` },
+            { name: blog.title, url: blogUrl },
+          ])} />
+        </>
+      )}
       <div className="mx-auto max-w-6xl px-4 sm:px-8 sm:pt-3">
         <BackButton />
       </div>

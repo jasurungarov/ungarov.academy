@@ -1,4 +1,5 @@
 import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
+import { translation } from "@/i18n/server";
 import { parsePage } from "@/lib/seo-paths";
 import { notFound } from "next/navigation";
 import { getPublicInstructors } from "@/actions/user.action";
@@ -19,13 +20,14 @@ async function generateMetadataResolved({
   if (parsePage(searchParams.page) === null) return { robots: { index: false, follow: false } };
   return createSeoMetadata(
     params.lng,
-    "allInstructors",
+    "seoInstructorsTitle",
     "allInstructorsDescription",
     getListingPath("/instructors", searchParams, ["page"]),
   );
 }
 
-async function Page({ searchParams }: SearchParamsProps) {
+async function Page({ params, searchParams }: SearchParamsProps & { params: { lng: string } }) {
+  const { t } = await translation(params.lng);
   const page = parsePage(searchParams.page);
   if (page === null) notFound();
   const instructorData = await getPublicInstructors({ page, pageSize: 8 });
@@ -33,10 +35,10 @@ async function Page({ searchParams }: SearchParamsProps) {
 
   return (
     <>
-      <TopBar label="allInstructors" description="allInstructorsDescription" />
+      <TopBar label="allInstructors" description="allInstructorsDescription" translated={{ label: t("seoInstructorsTitle"), description: t("allInstructorsDescription"), home: t("home") }} />
 
       <div className="container mx-auto mt-12 max-w-6xl">
-        <div className="mt-4 grid grid-cols-4 gap-4">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {instructorData.instructors.map((instructor) => (
             <InstructorCard
               key={instructor._id}

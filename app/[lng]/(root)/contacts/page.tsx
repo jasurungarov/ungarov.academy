@@ -14,7 +14,7 @@ async function generateMetadataResolved({
 }): Promise<Metadata> {
   return createSeoMetadata(
     params.lng,
-    "contacts",
+    "seoContactTitle",
     "contactDescription",
     "/contacts",
   );
@@ -27,6 +27,7 @@ async function Page({ params: { lng } }: LngParams) {
       <TopBar label="contacts" />
       <iframe
         src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2067.564981138972!2d74.605031836283!3d42.8732992618102!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x389eb7c4b5aaaaab%3A0x79751aa41fde1080!2z0JjQvdGB0YLQuNGC0YPRgiDQuNC80LXQvdC4INCQ0YDQsNCx0LDQtdCy0LA!5e0!3m2!1sru!2skg!4v1769872411318!5m2!1sru!2skg"
+        title={t("contacts")}
         loading="lazy"
         className="mt-2 h-96 w-full sm:mt-3"
       />
@@ -60,9 +61,9 @@ async function Page({ params: { lng } }: LngParams) {
           </div>
 
           <div>
-            <h1 className="mb-2 font-space-grotesk text-4xl font-bold">
+            <h2 className="mb-2 font-space-grotesk text-4xl font-bold">
               {t("contactForm")}
-            </h1>
+            </h2>
             <ContactForm />
           </div>
         </div>

@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import { CalendarDays, Clock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 
 interface Props {
   blog: IBlogDB;
@@ -15,6 +16,7 @@ interface Props {
 
 function BlogHeader({ blog }: Props) {
   const t = useTranslate();
+  const { lng } = useParams<{ lng: string }>();
   const categoryLabel = blogCategory.find((c) => c.name === blog.category)?.label;
   const tagLabel = blogTag.find((tag) => tag.name === blog.tag)?.label;
 
@@ -22,7 +24,7 @@ function BlogHeader({ blog }: Props) {
     <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <Link
-          href={`/blogs?category=${blog.category}`}
+          href={`/${lng}/blogs?category=${encodeURIComponent(blog.category)}`}
           className="rounded-full border border-amber-500/30 bg-amber-500/5 px-3 py-1 text-xs font-medium text-amber-500 transition-colors hover:bg-amber-500/10">
           {categoryLabel ? t(categoryLabel) : blog.category}
         </Link>
@@ -40,16 +42,16 @@ function BlogHeader({ blog }: Props) {
       </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-5 gap-y-3 border-t border-white/10 pt-5">
-        <div className="flex items-center gap-2.5">
+        {blog.author && <div className="flex items-center gap-2.5">
           <Image
-            src={blog.author.picture}
+            src={blog.author.picture || "/ungarov_logo.svg"}
             alt={blog.author.fullName}
             width={36}
             height={36}
             className="rounded-full object-cover ring-2 ring-green-500/20"
           />
           <span className="text-sm font-medium">{blog.author.fullName}</span>
-        </div>
+        </div>}
 
         <span className="h-4 w-px bg-white/10 max-sm:hidden" />
 

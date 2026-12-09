@@ -1,4 +1,5 @@
 import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
+import { translation } from "@/i18n/server";
 import { parsePage, queryText } from "@/lib/seo-paths";
 import { notFound } from "next/navigation";
 import { getBlogs } from "@/actions/blog.action";
@@ -18,14 +19,15 @@ async function generateMetadataResolved({
   if (parsePage(searchParams.page) === null) return { robots: { index: false, follow: false } };
   return createSeoMetadata(
     params.lng,
-    "blogs",
+    "seoBlogsTitle",
     "blogsDescription",
     getListingPath("/blogs", searchParams, ["page", "category", "q"]),
     !(queryText(searchParams.category) || queryText(searchParams.q)),
   );
 }
 
-async function Page({ searchParams }: SearchParamsProps) {
+async function Page({ params, searchParams }: SearchParamsProps & { params: { lng: string } }) {
+  const { t } = await translation(params.lng);
   const page = parsePage(searchParams.page);
   if (page === null) notFound();
   const category = queryText(searchParams.category);
@@ -44,7 +46,7 @@ async function Page({ searchParams }: SearchParamsProps) {
 
   return (
     <>
-      <TopBar label="blogs" description="blogsDescription" />
+      <TopBar label="blogs" description="blogsDescription" translated={{ label: t("seoBlogsTitle"), description: t("blogsDescription"), home: t("home") }} />
 
       <div className="mt-8">
         <BlogsExplorer

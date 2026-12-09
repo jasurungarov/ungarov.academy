@@ -9,9 +9,10 @@ import { SearchParamsProps } from "@/app.types";
 import CourseCard from "@/components/cards/course.card";
 import JsonLd from "@/components/shared/json-ld";
 import NoResult from "@/components/shared/no-result";
+import Pagination from "@/components/shared/pagination";
 import TopBar from "@/components/shared/top-bar";
 import { translation } from "@/i18n/server";
-import { cleanSeoText, createDynamicSeoMetadata, SITE_URL } from "@/lib/seo";
+import { breadcrumbSchema, cleanSeoText, createDynamicSeoMetadata, seoImageUrl, SITE_URL } from "@/lib/seo";
 import { Metadata } from "next";
 import Image from "next/image";
 import { FaList } from "react-icons/fa";
@@ -26,11 +27,15 @@ const getPublicInstructor = cache(async (id: string) => {
 
 async function generateMetadataResolved({
   params,
+  searchParams,
 }: {
   params: { lng: string; instructorId: string };
+  searchParams: Record<string, string | undefined>;
 }): Promise<Metadata> {
+  const page = parsePage(searchParams.page);
+  if (page === null) return { robots: { index: false, follow: false } };
   const user = await getPublicInstructor(params.instructorId);
-  const { t } = await translation(params.lng);
+  const { t } = await translation("uz");
 
   if (!user || user.role !== "instructor") {
     return {
@@ -41,9 +46,9 @@ async function generateMetadataResolved({
 
   return createDynamicSeoMetadata({
     locale: "uz",
-    title: `${user.fullName} — ${t("singleInstructor")}`,
+    title: `${user.fullName} — ${t("singleInstructor")}${page > 1 ? ` — ${t("seoPageLabel")} ${page}` : ""}`,
     description: user.bio,
-    path: `/instructors/${encodeURIComponent(params.instructorId)}`,
+    path: `/instructors/${encodeURIComponent(params.instructorId)}${page > 1 ? `?page=${page}` : ""}`,
     image: user.picture,
     type: "profile",
   });
@@ -80,17 +85,24 @@ async function Page({ params, searchParams }: Props) {
       "@id": `${profileUrl}#person`,
       name: user.fullName,
       description: cleanSeoText(user.bio),
-      image: user.picture,
+      image: seoImageUrl(user.picture),
       url: profileUrl,
     },
   };
 
   return (
     <>
-      {params.lng === "uz" && user.role === "instructor" && (
-        <JsonLd data={profileSchema} />
+      {params.lng === "uz" && page === 1 && user.role === "instructor" && (
+        <>
+          <JsonLd data={profileSchema} />
+          <JsonLd data={breadcrumbSchema([
+            { name: t("home"), url: `${SITE_URL}/uz` },
+            { name: t("allInstructors"), url: `${SITE_URL}/uz/instructors` },
+            { name: user.fullName, url: profileUrl },
+          ])} />
+        </>
       )}
-      <TopBar label="singleInstructor" extra={user.fullName} />
+      <TopBar label="allInstructors" extra={user.fullName} parentHref={`/${params.lng}/instructors`} />
 
       <div className="container mx-auto mt-12 max-w-6xl">
         <div className="mt-6 flex items-center gap-6 max-md:flex-col">
@@ -141,6 +153,7 @@ async function Page({ params, searchParams }: Props) {
             return <CourseCard key={index} {...data} />;
           })}
         </div>
+        <div className="mt-6"><Pagination pageNumber={page} isNext={result.isNext} /></div>
       </div>
     </>
   );

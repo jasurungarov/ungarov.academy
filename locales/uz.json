@@ -9,9 +9,9 @@
   "logout": "Chiqish",
   "signUp": "Ro'yxatdan o'tish",
   "logIn": "Kirish",
-  "heroTitle": "Karyerangizni boshqarish uchun ko'nikmalarga",
-  "heroTitleSpan": "ega bo'ling",
-  "heroDescription": "Dunyoning yetakchi mutaxassislaridan onlayn kurslar: bepul ham, pullik ham. Bugunoq bizga qo'shiling va bilimingizni yangi bosqichga olib chiqing.",
+  "heroTitle": "Dasturlash va chet tillarini",
+  "heroTitleSpan": "onlayn o‘rganing",
+  "heroDescription": "Ungarov Academy — onlayn ta’lim platformasi. Kurslarni ko‘rib chiqing, dasturi va narxini solishtiring, mavjud bepul demo darslarni sinab ko‘ring.",
   "joinForFree": "Bepul qo'shiling",
   "findCourses": "Kurslarni toping",
   "exploreCourses": "Mashhur kurslarni ko'rib chiqing",
@@ -47,14 +47,14 @@
   "level5": "Mutaxassis",
   "home": "Bosh sahifa",
   "allCourses": "Barcha kurslar",
-  "allCourseDescription": "Biz sizga o'rganish va rivojlanish uchun turli kurslarni taklif etamiz.",
+  "allCourseDescription": "Onlayn IT, veb-dasturlash va til kurslarini ko‘rib chiqing. Kurs dasturi, o‘qitish tili, narxi va mavjud demo darslar asosida o‘zingizga mos kursni tanlang.",
   "result1": "Ko'rsatilmoqda",
   "result2": "jami natijalar",
   "sortBy": "Tartiblash bo'yicha:",
   "filter": "Filtr",
   "level": "Daraja",
   "blogs": "Bloglar",
-  "blogsDescription": "Kurslarimiz va o'qituvchilarimiz haqida ko'proq ma'lumot olish uchun eng so'nggi bloglarimizni o'qing.",
+  "blogsDescription": "Dasturlashni o‘rganish, masofaviy ish, chet tillari va xalqaro ta’lim haqida maqolalar hamda amaliy tavsiyalar.",
   "contactTitle": "Biz bilan bog'laning",
   "contactDescription": "Sizga yordam berishimiz uchun bizga qo'ng'iroq qilishingiz mumkin. Savollaringiz bo'lsa, bemalol murojaat qiling.",
   "contactForm": "Aloqa formasi",
@@ -190,7 +190,7 @@
   "thanksSubmissionDescription2": "Yangilanishlar uchun bildirishnomalarni tekshiring.",
   "notification": "Bildirishnoma",
   "allInstructors": "Barcha o'qituvchilar",
-  "allInstructorsDescription": "Barcha o'qituvchilar va ularning kurslarini ko'ring.",
+  "allInstructorsDescription": "Ungarov Academy o‘qituvchilari bilan tanishing, ularning tajribasi, profillari va e’lon qilingan kurslarini ko‘rib chiqing.",
   "courses": "Kurslar",
   "singleInstructor": "O'qituvchi profili",
   "instructor": "O'qituvchi",
@@ -309,12 +309,26 @@
   "privacyS6Text": "Shaxsiy ma’lumotlar xizmatlarni taqdim etish va qonuniy majburiyatlarni bajarish uchun zarur muddat davomida saqlanadi. Siz shaxsiy ma’lumotlaringizga kirish, ularni tuzatish yoki o‘chirish bo‘yicha murojaat yuborishingiz mumkin. Google hisobiga berilgan ruxsatni bekor qilish akademiya platformasida avval saqlangan ma’lumotlarni avtomatik ravishda o‘chirmaydi.",
   "privacyS7Title": "Siyosatdagi o‘zgarishlar va aloqa",
   "privacyS7Text": "Ungarov Academy xizmatlar va qonunchilikdagi o‘zgarishlarga muvofiq ushbu maxfiylik siyosatini yangilashi mumkin. Amaldagi versiya ushbu sahifada e’lon qilinadi. Maxfiylik siyosatiga oid savollar yoki shaxsiy ma’lumotlaringiz bo‘yicha murojaatlar uchun quyidagi elektron pochta manzili orqali biz bilan bog‘lanishingiz mumkin.",
-  "seoHomeTitle": "IT, til kurslari va xalqaro ta’lim",
-  "seoHomeDescription": "Ungarov Academy — dasturlash, chet tillari, Iqro Arabia va xalqaro ta’lim konsaltingini birlashtirgan zamonaviy ta’lim ekotizimi.",
+  "seoHomeTitle": "Onlayn IT va til kurslari",
+  "seoHomeDescription": "Ungarov Academy bilan dasturlash va chet tillarini onlayn o‘rganing. Kurs dasturlari, muallimlar, bepul darslar va ta’limga oid maqolalar bilan tanishing.",
   "cookieTitle": "Cookie sozlamalari",
   "cookieDescription": "Saytimizni yaxshilash va tashriflar statistikasini tahlil qilish uchun ixtiyoriy analitik cookie fayllaridan foydalanamiz. Tanlov o‘zingizga bog‘liq.",
   "cookieAccept": "Qabul qilish",
   "cookieReject": "Rad etish",
   "cookieSettings": "Cookie sozlamalari",
   "privacyAnalyticsText": "Platformamiz sizning roziligingiz asosida Google Analytics 4 xizmatidan foydalanadi. Ushbu xizmat tashriflar, qurilmalar, brauzerlar va sahifalar bilan o‘zaro aloqalarga oid statistik ma’lumotlarni qayta ishlashi mumkin. Analitik cookie fayllari ixtiyoriy bo‘lib, reklama maqsadlarida foydalanilmaydi. Tanlovingiz brauzeringizning mahalliy xotirasida saqlanadi. Cookie sozlamalari orqali istalgan vaqtda roziligingizni o‘zgartirishingiz yoki bekor qilishingiz mumkin."
+,
+  "seoCoursesTitle": "Onlayn dasturlash va til kurslari"
+,
+  "seoBlogsTitle": "Dasturlash, tillar va ta’lim bo‘yicha blog"
+,
+  "seoInstructorsTitle": "Onlayn kurs o‘qituvchilari"
+,
+  "seoExploreTitle": "O‘zingizga mos onlayn ta’lim yo‘nalishini tanlang"
+,
+  "seoExploreText": "O‘zbekiston va Qirg‘izistondagi o‘quvchilar ham platformamizdagi kurslarni onlayn o‘rganishlari mumkin. Kurs sahifasida mavzular, talablar, o‘qitish tili va narxi ko‘rsatiladi. Ta’limga oid maqolalar va muallimlar profillari kurs tanlashga yordam beradi."
+,
+  "seoPageLabel": "Sahifa"
+,
+  "seoContactTitle": "Bog‘lanish va yordam"
 }

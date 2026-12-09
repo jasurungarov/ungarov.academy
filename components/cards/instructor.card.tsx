@@ -17,9 +17,9 @@ function InstructorCard({ instructor }: Props) {
             className="rounded-md"
           />
         </div>
-        <h1 className="font-space-grotesk text-xl font-bold sm:text-2xl">
+        <h2 className="font-space-grotesk text-xl font-bold sm:text-2xl">
           {instructor.fullName}
-        </h1>
+        </h2>
        <div className='text-xs font-medium text-muted-foreground sm:text-sm'>
 					{instructor.job}
 				</div>

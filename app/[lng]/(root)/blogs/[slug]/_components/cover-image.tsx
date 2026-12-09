@@ -14,6 +14,7 @@ function CoverImage({ blog }: Props) {
           alt={blog.title}
           width={1120}
           height={595}
+          sizes="(max-width: 1152px) 100vw, 1120px"
           priority
           className="h-auto w-full object-cover"
         />

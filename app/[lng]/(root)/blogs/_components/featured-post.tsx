@@ -44,16 +44,16 @@ function FeaturedPost({ blog }: Props) {
         </p>
 
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
+          {blog.author && <div className="flex items-center gap-2">
             <Image
-              src={blog.author.picture}
+              src={blog.author.picture || "/ungarov_logo.svg"}
               alt={blog.author.fullName}
               width={38}
               height={38}
               className="rounded-full object-cover"
             />
             {blog.author.fullName}
-          </div>
+          </div>}
           <span className="h-3.5 w-px bg-white/15 max-sm:hidden" />
           <div className="flex items-center gap-1.5">
             <CalendarDays className="size-4" />
