@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { SITE_URL, localizedUrl, languageAlternates, parsePage, queryText } from "./seo-paths";
 export { SITE_URL, getCourseSeoLocale } from "./seo-paths";
 export const SITE_NAME = "Ungarov Academy";
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image-v2.png`;
 
 const OG_LOCALES: Record<string, string> = {
   uz: "uz_UZ",
@@ -59,7 +60,7 @@ export async function createSeoMetadata(
 
       images: [
         {
-          url: `${SITE_URL}/og-image.png`,
+          url: DEFAULT_OG_IMAGE,
           width: 1200,
           height: 630,
           alt: SITE_NAME,
@@ -71,7 +72,7 @@ export async function createSeoMetadata(
       card: "summary_large_image",
       title,
       description,
-      images: [`${SITE_URL}/og-image.png`],
+      images: [DEFAULT_OG_IMAGE],
     },
   };
 }
@@ -151,7 +152,8 @@ export function createDynamicSeoMetadata({
       images: [
         {
           url: imageUrl,
-          alt: title,
+          alt: imageUrl === DEFAULT_OG_IMAGE ? SITE_NAME : title,
+          ...(imageUrl === DEFAULT_OG_IMAGE ? { width: 1200, height: 630 } : {}),
         },
       ],
     },
@@ -175,7 +177,7 @@ export const organizationSchema = {
   name: SITE_NAME,
   url: SITE_URL,
   logo: `${SITE_URL}/ungarov_logo.svg`,
-  image: `${SITE_URL}/og-image.png`,
+  image: DEFAULT_OG_IMAGE,
   email: "ungarov.academy@gmail.com",
   sameAs: ["https://t.me/ungarovacademy", "https://instagram.com/ungarov.academy"],
 };
@@ -204,10 +206,11 @@ export function seoImageUrl(image?: string): string {
   if (image) {
     try {
       const url = new URL(image, SITE_URL);
+      if (url.hostname === new URL(SITE_URL).hostname && ["/og-image.png", "/readme-banner.png"].includes(url.pathname)) return DEFAULT_OG_IMAGE;
       if (url.protocol === "https:" || url.protocol === "http:") return url.href;
     } catch { /* use the site cover */ }
   }
-  return SITE_URL + "/og-image.png";
+  return DEFAULT_OG_IMAGE;
 }
 
 export function breadcrumbSchema(items: { name: string; url: string }[]) {

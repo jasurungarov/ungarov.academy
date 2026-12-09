@@ -3,7 +3,7 @@
 <h1>Ungarov Academy — Educational Ecosystem Platform</h1> 
 
 <!-- Banner -->
-<img src="./public/readme-banner.png" alt="Ungarov Academy Ecosystem Banner" width="100%" />
+<img src="./public/og-image-v2.png" alt="Ungarov Academy Ecosystem Banner" width="100%" />
 
 <h2>A Next-Generation Full-Stack LMS & Consulting Ecosystem</h2>
 
