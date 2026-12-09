@@ -256,6 +256,38 @@ export const getUserReviews = async (clerkId: string) => {
 	}
 }
 
+// Public directory: expose only the fields required by instructor cards.
+export const getPublicInstructors = async (params: GetPaginationParams) => {
+  try {
+    await connectToDatabase()
+    const { page = 1, pageSize = 8 } = params
+    if (!Number.isSafeInteger(page) || page < 1 ||
+        !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 50 ||
+        !Number.isSafeInteger((page - 1) * pageSize)) {
+      throw new Error('Invalid pagination')
+    }
+    const query = { role: 'instructor' }
+    const skip = (page - 1) * pageSize
+    const [instructors, totalInstructors] = await Promise.all([
+      User.find(query)
+        .select('_id clerkId fullName picture job')
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(pageSize)
+        .lean(),
+      User.countDocuments(query),
+    ])
+    return {
+      instructors: JSON.parse(JSON.stringify(instructors)),
+      totalInstructors,
+      isNext: totalInstructors > skip + instructors.length,
+    }
+  } catch (error) {
+    console.error('[instructors:public] lookup failed', { type: error instanceof Error ? error.name : 'unknown' })
+    throw new Error('Error getting public instructors')
+  }
+}
+
 export const getAdminInstructors = async (params: GetPaginationParams) => {
 	try {
 		await connectToDatabase()
@@ -281,6 +313,7 @@ export const getAdminInstructors = async (params: GetPaginationParams) => {
 export const getInstructors = async () => {
 	try {
 		await connectToDatabase()
+		await requireAdmin()
 		return await User.find({ approvedInstructor: true }).select(
 			'isAdmin role email website youtube github job clerkId'
 		)

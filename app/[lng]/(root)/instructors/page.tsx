@@ -1,7 +1,7 @@
 import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { parsePage } from "@/lib/seo-paths";
 import { notFound } from "next/navigation";
-import { getAdminInstructors } from "@/actions/user.action";
+import { getPublicInstructors } from "@/actions/user.action";
 import { SearchParamsProps } from "@/app.types";
 import InstructorCard from "@/components/cards/instructor.card";
 import Pagination from "@/components/shared/pagination";
@@ -28,7 +28,7 @@ async function generateMetadataResolved({
 async function Page({ searchParams }: SearchParamsProps) {
   const page = parsePage(searchParams.page);
   if (page === null) notFound();
-  const instructorData = await getAdminInstructors({ page, pageSize: 8 });
+  const instructorData = await getPublicInstructors({ page, pageSize: 8 });
   if (page > 1 && instructorData.instructors.length === 0) notFound();
 
   return (

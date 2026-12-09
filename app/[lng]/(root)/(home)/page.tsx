@@ -1,6 +1,6 @@
 import { type AsyncRouteProps, resolveRouteProps } from "@/lib/route-props";
 import { getFeaturedCourses } from "@/actions/course.action";
-import { getAdminInstructors } from "@/actions/user.action";
+import { getPublicInstructors } from "@/actions/user.action";
 import JsonLd from "@/components/shared/json-ld";
 import {
   createSeoMetadata,
@@ -30,7 +30,7 @@ async function generateMetadataResolved({
 
 async function Page() {
   const courses = await getFeaturedCourses();
-  const instructorData = await getAdminInstructors({ pageSize: 4 });
+  const instructorData = await getPublicInstructors({ pageSize: 4 });
 
   return (
     <>
