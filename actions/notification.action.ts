@@ -15,7 +15,12 @@ export const sendNotification = async (clerkId: string, message: string) => {
 }
 
 export const getCount = async (clerkId: string) => {
-    const userId = await requireOwner(clerkId, 'getCount')
+    const { userId } = await auth()
+    if (!userId) {
+        console.info('[auth:notification]', { operation: 'getCount', signedIn: false })
+        return 0
+    }
+    if (clerkId !== userId) throw new Error('Forbidden')
 
     await connectToDatabase()
 
