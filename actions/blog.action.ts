@@ -1,5 +1,7 @@
 'use server'
 
+import { escapeSearchRegex } from "@/lib/seo-paths";
+
 import { IBlogDB } from '@/app.types'
 import Blog from '@/database/blog.model'
 import User from '@/database/user.model'
@@ -62,10 +64,10 @@ export const getBlogs = async (params: GetAllBlogsParams) => {
 
     if (searchQuery) {
       query.$or = [
-        { title: { $regex: new RegExp(searchQuery, 'i') } },
-        { description: { $regex: new RegExp(searchQuery, 'i') } },
-        { category: { $regex: new RegExp(searchQuery, 'i') } },
-        { tag: { $regex: new RegExp(searchQuery, 'i') } },
+        { title: { $regex: new RegExp(escapeSearchRegex(searchQuery), "i") } },
+        { description: { $regex: new RegExp(escapeSearchRegex(searchQuery), "i") } },
+        { category: { $regex: new RegExp(escapeSearchRegex(searchQuery), "i") } },
+        { tag: { $regex: new RegExp(escapeSearchRegex(searchQuery), "i") } },
       ]
     }
 

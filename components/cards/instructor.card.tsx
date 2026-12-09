@@ -1,3 +1,4 @@
+import { instructorPath } from "@/lib/seo-paths";
 import { IUser } from "@/app.types";
 import Link from "next/link";
 import CustomImage from '../shared/custom-image'
@@ -7,7 +8,7 @@ interface Props {
 }
 function InstructorCard({ instructor }: Props) {
   return (
-    <Link href={`/instructors/${instructor.clerkId}`}>
+    <Link href={instructorPath(instructor.clerkId)}>
       <div className="flex flex-col space-y-1">
         <div className="relative h-72 w-full">
           <CustomImage

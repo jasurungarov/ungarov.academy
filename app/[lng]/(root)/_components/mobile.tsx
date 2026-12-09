@@ -17,10 +17,11 @@ import { AlignCenter, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import GlobalSearch from "./global-search";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 
 function Mobile() {
   const t = useTranslate();
+  const { lng } = useParams();
 	const pathname = usePathname();
   const [open, setOpen] = useState(false);
  
@@ -46,7 +47,7 @@ function Mobile() {
         <div className="mt-4 flex flex-col space-y-3">
           {navLinks.map((nav) => (
             <Link
-              href={`/${nav.route}`}
+              href={`/${lng}${nav.route ? "/" + nav.route : ""}`}
               key={nav.route}
               className="flex h-12 cursor-pointer items-center gap-2 rounded-sm px-3 transition-colors hover:bg-blue-400/20">
               <nav.icon className="size-5" />

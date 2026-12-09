@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { parsePage } from "@/lib/seo-paths";
 import { getCourses } from "@/actions/course.action";
 import { getUserById } from "@/actions/user.action";
 import { SearchParamsProps } from "@/app.types";
@@ -43,14 +45,18 @@ interface Props extends SearchParamsProps {
 }
 async function Page({ params, searchParams }: Props) {
   const { t } = await translation(params.lng);
-  const page = searchParams.page ? +searchParams.page : 1;
+  const page = parsePage(searchParams.page);
+  if (page === null) notFound();
 
   const user = await getUserById(params.instructorId);
+  if (!user || user.role !== "instructor") notFound();
   const result = await getCourses({
     clerkId: params.instructorId,
     page,
     pageSize: 6,
+    publishedOnly: true,
   });
+  if (page > 1 && result.courses.length === 0) notFound();
 
   const profileUrl = `${SITE_URL}/uz/instructors/${encodeURIComponent(params.instructorId)}`;
 

@@ -37,6 +37,7 @@ export const connectToDatabase = async () => {
     const options: ConnectOptions = {
       dbName,
       autoCreate: true,
+      serverSelectionTimeoutMS: 10000,
     };
 
     connectionPromise = mongoose
@@ -49,11 +50,13 @@ export const connectToDatabase = async () => {
         return connection;
       })
       .catch((error) => {
-        connectionPromise = null;
 
         console.error("[MongoDB] Connection failed:", error);
 
         throw error;
+      })
+      .finally(() => {
+        connectionPromise = null;
       });
   }
 

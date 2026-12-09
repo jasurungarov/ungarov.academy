@@ -4,24 +4,12 @@ import createMiddleware from "next-intl/middleware";
 const intlMiddleware = createMiddleware({
   locales: ["en", "ru", "uz", "tr", "ky"],
   defaultLocale: "en",
-  alternateLinks: true,
-});
-
-const contentMiddleware = createMiddleware({
-  locales: ["en", "ru", "uz", "tr", "ky"],
-  defaultLocale: "en",
+  localePrefix: "always",
   alternateLinks: false,
 });
 
 export default authMiddleware({
-  beforeAuth: (req) => {
-    const isContentPage =
-      /^\/(?:(?:en|ru|uz|tr|ky)\/)?(?:course|blogs|instructors)\/[^/]+\/?$/.test(
-        req.nextUrl.pathname,
-      );
-
-    return isContentPage ? contentMiddleware(req) : intlMiddleware(req);
-  },
+  beforeAuth: (req) => intlMiddleware(req),
 
   publicRoutes: [
     "/:lng",

@@ -13,10 +13,12 @@ function GlobalSearch() {
   const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
     const text = e.target.value.toLowerCase();
     const isCoursePage = pathname.split("/").includes("courses");
+    const query = new URLSearchParams(isCoursePage ? searchParams.toString() : "");
+    query.delete("page");
 
     if (text && text.length > 2) {
       const newUrl = formUrlQuery({
-        params: searchParams.toString(),
+        params: query.toString(),
         key: "q",
         value: text,
         toCourses: !isCoursePage,
@@ -25,7 +27,7 @@ function GlobalSearch() {
     } else {
       const newUrl = removeKeysFormQuery({
         params: searchParams.toString(),
-        keysToRemove: ["q"],
+        keysToRemove: ["q", "page"],
       });
       router.push(newUrl);
     }

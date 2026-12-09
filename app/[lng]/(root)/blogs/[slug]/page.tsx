@@ -99,7 +99,7 @@ async function Page({ params }: Props) {
       <CoverImage blog={blog} />
       <BlogHeader blog={blog} />
       <BlogContent content={blog.content} />
-      <AuthorCard author={blog.author} />
+      {blog.author && <AuthorCard author={blog.author} />}
       <RelatedPosts blogs={related} />
     </div>
   );

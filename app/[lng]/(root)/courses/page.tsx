@@ -1,3 +1,5 @@
+import { parsePage, queryText } from "@/lib/seo-paths";
+import { notFound } from "next/navigation";
 import { getAllCourses } from "@/actions/course.action";
 import { ICourse, SearchParamsProps } from "@/app.types";
 import JsonLd from "@/components/shared/json-ld";
@@ -18,22 +20,27 @@ export async function generateMetadata({
   params: { lng: string };
   searchParams: Record<string, string | undefined>;
 }): Promise<Metadata> {
+  if (parsePage(searchParams.page) === null) return { robots: { index: false, follow: false } };
   return createSeoMetadata(
     params.lng,
     "allCourses",
     "allCourseDescription",
     getListingPath("/courses", searchParams, ["page", "filter", "q"]),
+    !(queryText(searchParams.filter) || queryText(searchParams.q)),
   );
 }
 
 async function Page({ searchParams }: SearchParamsProps) {
+  const page = parsePage(searchParams.page);
+  if (page === null) notFound();
   const resultJSON = await getAllCourses({
-    page: searchParams.page ? +searchParams.page : 1,
-    filter: searchParams.filter,
-    searchQuery: searchParams.q,
+    page,
+    filter: queryText(searchParams.filter),
+    searchQuery: queryText(searchParams.q),
   });
 
   const result = JSON.parse(JSON.stringify(resultJSON));
+  if (page > 1 && result.courses.length === 0) notFound();
 
   const courseListSchema = {
     "@context": "https://schema.org",

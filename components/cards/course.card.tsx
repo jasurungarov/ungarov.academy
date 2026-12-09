@@ -1,3 +1,4 @@
+import { coursePath } from "@/lib/seo-paths";
 import { ICourse } from "@/app.types";
 import Link from "next/link";
 import { Card, CardContent } from "../ui/card";
@@ -6,7 +7,7 @@ import CustomImage from '../shared/custom-image'
 
 function CourseCard(course: ICourse) {
   return (
-    <Link href={`/course/${course._id}`}>
+    <Link href={coursePath(course._id, course.language)}>
       <Card className="liquid-glass group w-full">
         <CardContent className="relative h-56 w-full">
           <CustomImage src={course.previewImage} alt={course.title} />

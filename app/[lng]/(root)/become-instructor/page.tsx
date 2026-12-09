@@ -4,6 +4,7 @@ import Image from "next/image";
 import InstructorForm from "./_components/instructor-form";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: true },
   title: "Ungarov Academy | Muallim boʻlish",
   description:
     "Ungarov Academy – platformasida muallim boʻlish uchun ariza qoldiring. Oʻzingizga mos kursni tuzing va oʻrganishni boshlang!",

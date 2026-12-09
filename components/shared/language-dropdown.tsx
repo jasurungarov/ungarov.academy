@@ -44,7 +44,7 @@ function LanguageDropdown({ isMobile = false }: Props) {
       <DropdownMenuContent className="w-56">
         <DropdownMenuGroup>
           {lngs.map((item) => (
-            <Link key={item.route} href={`/${item.route}/${pathanme.slice(4)}`}>
+            <Link key={item.route} href={`/${item.route}${pathanme.slice(3)}`}>
               <DropdownMenuItem
                 className={cn(
                   "cursor-pointer",

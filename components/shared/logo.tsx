@@ -1,9 +1,13 @@
+"use client";
+
+import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 
 function Logo() {
+  const { lng } = useParams();
   return (
-    <Link href={"/"} className="flex items-center gap-2">
+    <Link href={`/${lng || "en"}`} className="flex items-center gap-2">
       <Image
         src={"/ungarov_logo.svg"}
         alt="logo"

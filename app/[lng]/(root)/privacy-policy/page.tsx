@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ...Object.fromEntries(
           languages.map((lang) => [lang, `${BASE_URL}/${lang}/privacy-policy`]),
         ),
-        "x-default": `${BASE_URL}/privacy-policy`,
+        "x-default": `${BASE_URL}/${fallbackLng}/privacy-policy`,
       },
     },
     openGraph: {

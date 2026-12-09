@@ -56,6 +56,7 @@ export interface IUpdatePosition {
 }
 
 export interface GetCourseParams {
+  publishedOnly?: boolean
   clerkId: string
   page?: number
   pageSize?: number

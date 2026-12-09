@@ -34,10 +34,12 @@ function AllCourses({ result }: Props) {
   const { courses, isNext, totalCourses } = result;
 
   const onUpdateParams = (value: string) => {
+    const query = new URLSearchParams(searchParams.toString());
+    query.delete("page");
     const newUrl = formUrlQuery({
       value,
       key: "filter",
-      params: searchParams.toString(),
+      params: query.toString(),
     });
 
     router.push(newUrl);

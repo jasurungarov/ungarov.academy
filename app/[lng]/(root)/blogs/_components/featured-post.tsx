@@ -1,3 +1,4 @@
+import { blogPath } from "@/lib/seo-paths";
 import { IBlogDB } from "@/app.types";
 import useTranslate from "@/hooks/use-translate";
 import { getReadingTime } from "@/lib/utils";
@@ -15,7 +16,7 @@ function FeaturedPost({ blog }: Props) {
 
   return (
     <Link
-      href={`/blogs/${blog.slug}`}
+      href={blogPath(blog.slug)}
       className="group grid grid-cols-2 gap-8 overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.03] p-3 backdrop-blur-md transition-all duration-300 hover:border-green-500/25 hover:shadow-lg hover:shadow-primary/20 max-md:grid-cols-1">
       <div className="relative aspect-[16/11] overflow-hidden rounded-2xl">
         <Image

@@ -2,7 +2,8 @@
 
 import useTranslate from "@/hooks/use-translate";
 import { Facebook, Link2, Linkedin, Send, Twitter } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { useParams } from "next/navigation";
+import { SITE_URL, blogPath } from "@/lib/seo-paths";
 import { toast } from "sonner";
 
 const items = [
@@ -15,10 +16,10 @@ const items = [
 
 function ShareBtns() {
   const t = useTranslate();
-  const pathname = usePathname();
+  const { slug } = useParams<{ slug: string }>();
 
   const onShare = () => {
-    const link = process.env.NEXT_PUBLIC_BASE_URL + pathname;
+    const link = SITE_URL + blogPath(slug);
     navigator.clipboard
       .writeText(link)
       .then(() => toast.success(t("linkCopied")));
