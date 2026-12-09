@@ -18,7 +18,7 @@ export default function Page() {
       path={`/${lng}/sign-up`}
       signInUrl={`/${lng}/sign-in`}
       signInFallbackRedirectUrl={`/${lng}/?auth_event=login`}
-      signUpFallbackRedirectUrl={`/${lng}/?auth_event=sign_up`}
+      fallbackRedirectUrl={`/${lng}/?auth_event=sign_up`}
     />
   );
 }
