@@ -9,9 +9,9 @@
   "logout": "Çıkış Yap",
   "signUp": "Kaydol",
   "logIn": "Giriş yap",
-  "heroTitle": "Kariyerinizi yönlendirecek becerileri",
-  "heroTitleSpan": "öğrenin",
-  "heroDescription": "Dünyanın önde gelen uzmanlarından çevrimiçi kurslar: hem ücretsiz hem ücretli. Bugün bize katılın ve bilginizi bir sonraki seviyeye taşıyın.",
+  "heroTitle": "Programlama ve yabancı dilleri",
+  "heroTitleSpan": "online öğrenin",
+  "heroDescription": "Ungarov Academy bir online eğitim platformudur. Kursları inceleyin, program ve fiyatları karşılaştırın, mevcut ücretsiz demo dersleri deneyin.",
   "joinForFree": "Ücretsiz Katıl",
   "findCourses": "Kursları Bul",
   "exploreCourses": "Öne çıkan kursları keşfedin",
@@ -47,14 +47,14 @@
   "level5": "Uzman",
   "home": "Anasayfa",
   "allCourses": "Tüm kurslar",
-  "allCourseDescription": "Öğrenmenize ve gelişmenize yardımcı olmak için çeşitli kurslar sunuyoruz.",
+  "allCourseDescription": "Online BT, web geliştirme ve dil kurslarını inceleyin. Program, eğitim dili, fiyat ve mevcut demo derslere göre uygun kursu seçin.",
   "result1": "Gösteriliyor",
   "result2": "toplam sonuç",
   "sortBy": "Sırala:",
   "filter": "Filtre",
   "level": "Seviye",
   "blogs": "Bloglar",
-  "blogsDescription": "Kurslarımız ve eğitmenlerimiz hakkında daha fazla bilgi edinmek için en son bloglarımızı okuyun.",
+  "blogsDescription": "Programlama öğrenme, uzaktan çalışma, yabancı diller ve uluslararası eğitim hakkında makaleler ve pratik öneriler.",
   "contactTitle": "Bizimle iletişime geçin",
   "contactDescription": "Size yardımcı olmak için buradayız. Herhangi bir sorunuz varsa, bizimle iletişime geçmekten çekinmeyin.",
   "contactForm": "İletişim formu",
@@ -190,7 +190,7 @@
   "thanksSubmissionDescription2": "Güncellemeler için bildirimleri kontrol edin.",
   "notification": "Bildirim",
   "allInstructors": "Tüm Eğitmenler",
-  "allInstructorsDescription": "Tüm eğitmenleri ve kurslarını görüntüleyin.",
+  "allInstructorsDescription": "Ungarov Academy eğitmenlerini, deneyimlerini, profillerini ve yayımlanmış kurslarını keşfedin.",
   "courses": "Kurslar",
   "singleInstructor": "Eğitmen Profili",
   "instructor": "Eğitmen",
@@ -309,12 +309,26 @@
   "privacyS6Text": "Kişisel bilgiler, hizmetlerin sunulması ve yasal yükümlülüklerin yerine getirilmesi için gerekli süre boyunca saklanır. Kişisel bilgilerinize erişim, düzeltme veya silme talebinde bulunabilirsiniz. Google hesabına verilen izinlerin iptal edilmesi, Akademi platformunda daha önce saklanan bilgileri otomatik olarak silmez.",
   "privacyS7Title": "Politika Güncellemeleri ve İletişim",
   "privacyS7Text": "Ungarov Academy, hizmetlerdeki veya ilgili mevzuattaki değişikliklere bağlı olarak bu Gizlilik Politikasını güncelleyebilir. Güncel sürüm bu sayfada yayımlanır. Gizlilik politikası veya kişisel bilgilerinizle ilgili sorularınız ve talepleriniz için aşağıdaki e-posta adresinden bizimle iletişime geçebilirsiniz.",
-  "seoHomeTitle": "BT, Dil Kursları ve Uluslararası Eğitim",
-  "seoHomeDescription": "Ungarov Academy; programlama, yabancı dil kursları, Iqro Arabia ve uluslararası eğitim danışmanlığını bir araya getiren modern bir eğitim ekosistemidir.",
+  "seoHomeTitle": "Online Programlama ve Dil Kursları",
+  "seoHomeDescription": "Ungarov Academy ile programlama ve yabancı dilleri online öğrenin. Kurs programlarını, eğitmenleri, ücretsiz dersleri ve eğitim makalelerini keşfedin.",
   "cookieTitle": "Çerez Tercihleri",
   "cookieDescription": "Web sitemizi geliştirmek ve ziyaretçi etkinliğini analiz etmek için isteğe bağlı analitik çerezler kullanıyoruz. Seçim size aittir.",
   "cookieAccept": "Kabul Et",
   "cookieReject": "Reddet",
   "cookieSettings": "Çerez Tercihleri",
   "privacyAnalyticsText": "Platformumuz, onayınıza bağlı olarak Google Analytics 4 hizmetini kullanır. Bu hizmet ziyaretler, cihazlar, tarayıcılar ve web sitesi sayfalarıyla etkileşimler hakkında istatistiksel bilgileri işleyebilir. Analitik çerezler isteğe bağlıdır ve reklam amacıyla kullanılmaz. Tercihiniz tarayıcınızın yerel depolama alanında saklanır. Çerez tercihleri üzerinden onayınızı istediğiniz zaman değiştirebilir veya geri çekebilirsiniz."
+,
+  "seoCoursesTitle": "Online Programlama ve Dil Kursları"
+,
+  "seoBlogsTitle": "Programlama, Dil ve Eğitim Blogu"
+,
+  "seoInstructorsTitle": "Online Kurs Eğitmenleri"
+,
+  "seoExploreTitle": "Size uygun online eğitim yolunu seçin"
+,
+  "seoExploreText": "Özbekistan ve Kırgızistan’daki öğrenciler platformun kurslarını online takip edebilir. Kurs sayfasında konular, gereksinimler, eğitim dili ve fiyat yer alır. Makaleler ve eğitmen profilleri kurs seçmenize yardımcı olur."
+,
+  "seoPageLabel": "Sayfa"
+,
+  "seoContactTitle": "İletişim ve Destek"
 }

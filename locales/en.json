@@ -9,9 +9,9 @@
   "logout": "Log Out",
   "signUp": "Sign Up",
   "logIn": "Log in",
-  "heroTitle": "Master the skills to drive your",
-  "heroTitleSpan": "Career",
-  "heroDescription": "Online courses from the world's leading experts: both free and paid. Join us today and take your knowledge to the next level.",
+  "heroTitle": "Learn programming and foreign languages",
+  "heroTitleSpan": "online",
+  "heroDescription": "Ungarov Academy is an online learning platform. Explore courses, compare curricula and prices, and try available free demo lessons.",
   "joinForFree": "Join For Free",
   "findCourses": "Find Courses",
   "exploreCourses": "Explore featured courses",
@@ -47,14 +47,14 @@
   "level5": "Expert",
   "home": "Home",
   "allCourses": "All courses",
-  "allCourseDescription": "We offer a variety of courses to help you learn and grow.",
+  "allCourseDescription": "Browse online IT, web development and language courses. Choose a course by its curriculum, teaching language, price and available demo lessons.",
   "result1": "Showing",
   "result2": "total results",
   "sortBy": "Sort By:",
   "filter": "Filter",
   "level": "Level",
   "blogs": "Blogs",
-  "blogsDescription": "Read our latest blogs to learn more about our courses and instructors.",
+  "blogsDescription": "Articles and practical guidance on learning programming, remote work, foreign languages and international education.",
   "contactTitle": "Get in touch with us",
   "contactDescription": "We are here to help you. If you have any questions, feel free to contact us.",
   "contactForm": "Contact form",
@@ -190,7 +190,7 @@
   "thanksSubmissionDescription2": "Please check notifications for updates.",
   "notification": "Notification",
   "allInstructors": "All Instructors",
-  "allInstructorsDescription": "View all instructors and their courses.",
+  "allInstructorsDescription": "Meet Ungarov Academy instructors, explore their profiles and experience, and discover their published courses.",
   "courses": "Courses",
   "singleInstructor": "Instructor profile",
   "instructor": "Instructor",
@@ -311,12 +311,26 @@
   "privacyS6Text": "Personal information is retained for as long as necessary to provide our services and comply with legal obligations. You may request access to, correction of or deletion of your personal information. Revoking Google account permissions does not automatically delete information previously stored on the Academy platform.",
   "privacyS7Title": "Policy Updates and Contact",
   "privacyS7Text": "Ungarov Academy may update this Privacy Policy in response to changes in our services or applicable legislation. The current version will be published on this page. For privacy-related questions or requests concerning your personal information, please contact us using the email address below.",
-  "seoHomeTitle": "IT, Language Courses and International Education",
-  "seoHomeDescription": "Ungarov Academy is a modern educational ecosystem combining programming courses, foreign languages, Iqro Arabia and international education consulting.",
+  "seoHomeTitle": "Online Programming and Language Courses",
+  "seoHomeDescription": "Learn programming and foreign languages online with Ungarov Academy. Explore course curricula, instructors, free lessons and educational articles.",
   "cookieTitle": "Cookie Preferences",
   "cookieDescription": "We use optional analytics cookies to improve our website and understand visitor activity. The choice is yours.",
   "cookieAccept": "Accept",
   "cookieReject": "Reject",
   "cookieSettings": "Cookie Preferences",
   "privacyAnalyticsText": "Our platform uses Google Analytics 4 based on your consent. This service may process statistical information about visits, devices, browsers and interactions with website pages. Analytics cookies are optional and are not used for advertising purposes. Your preference is stored in your browser's local storage. You may change or withdraw your consent at any time through the cookie preferences."
+,
+  "seoCoursesTitle": "Online Programming and Language Courses"
+,
+  "seoBlogsTitle": "Programming, Languages and Education Blog"
+,
+  "seoInstructorsTitle": "Online Course Instructors"
+,
+  "seoExploreTitle": "Choose an online learning path"
+,
+  "seoExploreText": "Learners in Uzbekistan and Kyrgyzstan can study the platform’s courses online. Each course page shows its topics, requirements, teaching language and price. Explore educational articles and instructor profiles to help choose a course."
+,
+  "seoPageLabel": "Page"
+,
+  "seoContactTitle": "Contact and Support"
 }
