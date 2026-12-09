@@ -1,5 +1,7 @@
 'use server'
 
+import { requireActor, requireAdmin } from "@/lib/authorization";
+
 import { connectToDatabase } from '@/lib/mongoose'
 import { GetPaginationParams, IUpdateUser } from './types'
 import User from '@/database/user.model'
@@ -240,6 +242,7 @@ export const getUser = async (clerkId: string) => {
 export const getUserReviews = async (clerkId: string) => {
 	try {
 		await connectToDatabase()
+		await requireActor(clerkId)
 		const user = await User.findOne({ clerkId }).select('_id')
 
 		const reviews = await Review.find({ user: user._id })
@@ -256,6 +259,7 @@ export const getUserReviews = async (clerkId: string) => {
 export const getAdminInstructors = async (params: GetPaginationParams) => {
 	try {
 		await connectToDatabase()
+		await requireAdmin()
 		const { page = 1, pageSize = 3 } = params
 
 		const skipAmount = (page - 1) * pageSize

@@ -10,7 +10,7 @@ interface Props {
 }
 async function Page({ params: { courseId, lessonId, lng } }: Props) {
   const { t } = await translation(lng);
-  const lesson = await getLesson(lessonId);
+  const lesson = await getLesson(lessonId, courseId);
 
   return (
     <>

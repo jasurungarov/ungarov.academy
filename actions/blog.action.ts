@@ -1,5 +1,7 @@
 'use server'
 
+import { requireInstructor, requireBlogManager, allowedFields } from "@/lib/authorization";
+
 import { escapeSearchRegex } from "@/lib/seo-paths";
 
 import { IBlogDB } from '@/app.types'
@@ -17,8 +19,8 @@ import {
 export const createBlog = async (data: ICreateBlog, clerkId: string) => {
   try {
     await connectToDatabase()
-    const user = await User.findOne({ clerkId })
-    await Blog.create({ ...data, author: user._id })
+    const user = await requireInstructor(clerkId)
+    await Blog.create({ ...allowedFields(data, ["title", "slug", "description", "content", "category", "tag", "coverImage"]), author: user._id })
     revalidatePath('/en/instructor/my-blogs')
   } catch (error) {
     throw new Error('Something went wrong while creating the blog.')
@@ -31,7 +33,7 @@ export const getInstructorBlogs = async (params: GetInstructorBlogsParams) => {
     const { clerkId, page = 1, pageSize = 6 } = params
     const skipAmout = (page - 1) * pageSize
 
-    const user = await User.findOne({ clerkId })
+    const user = await requireInstructor(clerkId)
     const { _id } = user
 
     const blogs = await Blog.find({ author: _id })
@@ -116,6 +118,7 @@ export const getBlogBySlug = cache(async (slug: string) => {
 export const getBlogById = async (id: string) => {
   try {
     await connectToDatabase()
+    await requireBlogManager(id)
 
     const blog = await Blog.findById(id).populate({
       path: 'author',
@@ -169,7 +172,8 @@ export const updateBlog = async (
 ) => {
   try {
     await connectToDatabase()
-    await Blog.findByIdAndUpdate(id, updateData)
+    await requireBlogManager(id)
+    await Blog.findByIdAndUpdate(id, { $set: allowedFields(updateData, ["title", "slug", "description", "content", "category", "tag", "coverImage", "published"]) }, { runValidators: true })
     revalidatePath(path)
   } catch (error) {
     throw new Error('Something went wrong while updating the blog.')
@@ -179,6 +183,7 @@ export const updateBlog = async (
 export const deleteBlog = async (id: string, path: string) => {
   try {
     await connectToDatabase()
+    await requireBlogManager(id)
     await Blog.findByIdAndDelete(id)
     revalidatePath(path)
   } catch (error) {

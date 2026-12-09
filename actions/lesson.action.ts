@@ -1,5 +1,7 @@
 'use server'
 
+import { requireSectionManager, requireLessonManager, requireLessonAccess, requireCourseAccess, allowedFields } from "@/lib/authorization";
+
 import { ILesson } from '@/app.types'
 import Lesson from '@/database/lesson.model'
 import Section from '@/database/section.model'
@@ -11,6 +13,7 @@ import { ICreateLesson, ILessonFields, IUpdatePosition } from './types'
 export const getLessons = async (section: string ) => {
   try {
     await connectToDatabase()
+    await requireSectionManager(section)
     return await Lesson.find({ section }).sort({position: 1})
   } catch (error) {
     throw new Error('Somethinf went wrong!')
@@ -22,6 +25,7 @@ export const createLesson = async (params: ICreateLesson) => {
     await connectToDatabase()
 
     const { lesson, section, path } = params
+    await requireSectionManager(section)
 
     if (!section) {
       throw new Error('Section ID is missing')
@@ -42,7 +46,7 @@ export const createLesson = async (params: ICreateLesson) => {
     }
 
     const newLesson = await Lesson.create({
-      ...lesson,
+      ...allowedFields(lesson, ["title", "content", "videoUrl", "free"]),
       position,
       duration,
       section,
@@ -62,6 +66,7 @@ export const createLesson = async (params: ICreateLesson) => {
 export const deleteLesson = async (id: string, path: string) => {
 	try {
 		await connectToDatabase()
+		await requireLessonManager(id)
 		const lesson = await Lesson.findById(id)
 		const section = await Section.findById(lesson.section)
 		section.lessons.pull(id)
@@ -80,13 +85,14 @@ export const editLesson = async (
 ) => {
 	try {
 		await connectToDatabase()
+		await requireLessonManager(lessonId)
 		const duration = {
 			hours: Number(lesson.hours),
 			minutes: Number(lesson.minutes),
 			seconds: Number(lesson.seconds),
 		}
 
-		await Lesson.findByIdAndUpdate(lessonId, { ...lesson, duration })
+		await Lesson.findByIdAndUpdate(lessonId, { $set: { ...allowedFields(lesson, ["title", "content", "videoUrl", "free"]), duration } })
 		revalidatePath(path)
 	} catch (error) {
 		throw new Error('Something went wrong!')
@@ -97,6 +103,7 @@ export const editLessonPosition = async (params: IUpdatePosition) => {
 	try {
 		await connectToDatabase()
 		const { lists, path } = params
+		await Promise.all(lists.map(item => requireLessonManager(item._id)))
 		for (const item of lists) {
 			await Lesson.findByIdAndUpdate(item._id, { position: item.position })
 		}
@@ -114,6 +121,7 @@ export const completeLesson = async (
 ) => {
 	try {
 		await connectToDatabase()
+		await requireLessonAccess(lessonId, userId)
 		const userProgress = await UserProgress.findOne({ userId, lessonId })
 		if (userProgress) {
 			userProgress.isCompleted = true
@@ -139,7 +147,8 @@ export const completeLesson = async (
 export const uncompleteLesson = async (lessonId: string, path: string) => {
 	try {
 		await connectToDatabase()
-		await UserProgress.findOneAndDelete({ lessonId })
+		const actor = await requireLessonAccess(lessonId)
+		await UserProgress.findOneAndDelete({ lessonId, userId: actor.clerkId })
 
 		revalidatePath(path)
 	} catch (error) {
@@ -147,9 +156,10 @@ export const uncompleteLesson = async (lessonId: string, path: string) => {
 	}
 }
 
-export const getLesson = async (id: string) => {
+export const getLesson = async (id: string, courseId?: string) => {
   try {
     await connectToDatabase()
+    await requireLessonAccess(id, undefined, courseId)
     return await Lesson.findById(id).select('_id title content videoUrl') // ← _id qo'shildi
   } catch (error) {
     throw new Error('Something went wrong!')
@@ -159,6 +169,7 @@ export const getLesson = async (id: string) => {
 export const getNextLesson = async (lessonId: string, courseId: string) => {
 	try {
 		await connectToDatabase()
+		await requireCourseAccess(courseId)
 		const sections = await Section.find({ course: courseId }).populate({
 			path: 'lessons',
 			options: { sort: { position: 1 } },
@@ -188,6 +199,7 @@ export const getNextLesson = async (lessonId: string, courseId: string) => {
 export const getLastLesson = async (clerkId: string, courseId: string) => {
 	try {
 		await connectToDatabase()
+		await requireCourseAccess(courseId, clerkId)
 
 		const sections = await Section.find({ course: courseId })
 			.select('lessons')
